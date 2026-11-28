@@ -87,6 +87,7 @@ export async function renderDoctor(root, ctx) {
     </div>`;
   root.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
   root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openTwin(b.dataset.open)));
+  await renderDoctorPatients(root, ctx, my);
 }
 
 /* ============================ PATIENT ============================ */
@@ -182,6 +183,7 @@ export async function renderPatient(root, ctx) {
     </div>`;
   await renderCareAndMap(root, ctx, last, st, tx, my);
   await renderMyPass(root, my);
+  await renderPatientFeatures(root, ctx, my);
 }
 
 /* ============================ POINT 2: CARE TEAM + HOSPITAL MAP (patient) ============================ */
@@ -458,4 +460,124 @@ async function renderMyPass(root, my) {
   };
   const copy = document.getElementById("mypass-copy");
   if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText(passLink(token)); copy.textContent = "Copied ✓"; } catch { copy.textContent = "Copy failed"; } };
+}
+
+/* ============================ DOCTOR FEATURES: my patients ============================ */
+const tag = (who) => `<span class="role-tag ${who}">${who === "doctor" ? "Doctor" : "Patient"}</span>`;
+async function renderDoctorPatients(root, ctx, my) {
+  const { esc, profile } = ctx;
+  let list = [];
+  try { list = await S.myPatients(); } catch (e) { console.warn("my patients", e); }
+  if (my !== SEQ) return;
+  root.insertAdjacentHTML("beforeend", `
+    <section class="feature-block doctor-block" id="doctor-patients">
+      <div class="feature-head">${tag("doctor")}<h3 class="card-h">My patients</h3>
+        <span class="small muted">Only patients linked to your doctor ID (${esc(profile.public_id || "")}) appear here.</span></div>
+      ${list.length ? `<table class="tri"><thead><tr><th>Patient ID</th><th>Name</th><th>Analyses</th><th>Last exam</th><th>New from patient</th><th></th></tr></thead><tbody>
+        ${list.map((p) => `<tr>
+          <td><b>${esc(p.public_id)}</b></td><td>${esc(p.full_name || p.email || "")}</td>
+          <td>${p.analyses || 0}</td><td>${p.last_exam ? fmt(p.last_exam) : "–"}</td>
+          <td>${Number(p.new_updates) ? `<button class="badge-new" data-seen="${esc(p.patient_id)}">${p.new_updates} new · mark seen</button>` : `<span class="muted small">none</span>`}</td>
+          <td><div class="row-btns">
+            <button class="btn btn-primary" data-assess="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}" data-email="${esc(p.email || "")}">Analyse</button>
+            <button class="btn" data-upload="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">Upload report</button>
+          </div></td></tr>`).join("")}
+      </tbody></table>` : `<div class="empty-note" style="margin-top:10px">No patients yet. Patients appear here after they register with your doctor ID (${esc(profile.public_id || "")}).</div>`}
+    </section>`);
+  const scope = document.getElementById("doctor-patients");
+  scope.querySelectorAll("[data-assess]").forEach((b) => (b.onclick = () => {
+    sessionStorage.setItem("assessPatient", JSON.stringify({ patient_id: b.dataset.assess, public_id: b.dataset.pid, email: b.dataset.email }));
+    ctx.go("assess");
+  }));
+  scope.querySelectorAll("[data-upload]").forEach((b) => (b.onclick = () => uploadModal(b.dataset.upload, b.dataset.pid, ctx)));
+  scope.querySelectorAll("[data-seen]").forEach((b) => (b.onclick = async () => {
+    try { await S.markUpdatesSeen(b.dataset.seen); b.textContent = "seen ✓"; b.disabled = true; } catch (e) { toastPass(e.message); }
+  }));
+}
+
+function uploadModal(patientId, publicId, ctx) {
+  const d = openModal(`<span class="role-tag doctor">Doctor</span><h3 class="card-h">Upload a report for ${escText(publicId)}</h3>
+    <p class="small muted">The patient sees this report on their dashboard straight away.</p>
+    <form id="up-form" class="form-stack">
+      <label class="field"><span>File (PDF or image)</span><input type="file" id="up-file" accept="application/pdf,image/*" required /></label>
+      <label class="field"><span>Type</span><select id="up-type"><option value="ultrasound">Ultrasound</option><option value="ct">CT scan</option><option value="lab">Lab report</option><option value="follow-up">Follow-up</option><option value="other">Other</option></select></label>
+      <label class="field"><span>Title</span><input id="up-title" placeholder="e.g. Liver ultrasound, March" /></label>
+      <label class="field"><span>Note for the patient (optional)</span><textarea id="up-note" rows="2"></textarea></label>
+      <div class="row-btns" style="justify-content:flex-end"><button class="btn btn-primary" type="submit" id="up-go">Upload</button></div>
+      <p class="small" id="up-msg"></p>
+    </form>`);
+  d.querySelector("#up-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const file = d.querySelector("#up-file").files[0], msg = d.querySelector("#up-msg");
+    if (!file) return;
+    d.querySelector("#up-go").disabled = true; msg.textContent = "Uploading…";
+    try {
+      await S.uploadReport({ role: "doctor", patientId, doctorId: ctx.profile.id, file, reportType: d.querySelector("#up-type").value,
+        title: d.querySelector("#up-title").value.trim(), note: d.querySelector("#up-note").value.trim() });
+      closeModal(); toastPass("Report uploaded for " + publicId);
+    } catch (err) { msg.textContent = err.message; d.querySelector("#up-go").disabled = false; }
+  };
+}
+
+/* ============================ PATIENT FEATURES: my doctor, reports, updates ============================ */
+async function renderPatientFeatures(root, ctx, my) {
+  const { esc, profile } = ctx;
+  let doc = [], reps = [];
+  try { [doc, reps] = await Promise.all([S.myDoctor(), S.patientReports()]); } catch (e) { console.warn("patient features", e); }
+  if (my !== SEQ) return;
+  const d = doc[0];
+  const fromDoctor = reps.filter((r) => r.uploaded_role === "doctor");
+  const myUpdates = reps.filter((r) => r.uploaded_role === "patient");
+  root.insertAdjacentHTML("beforeend", `
+    <section class="feature-block patient-block" id="patient-features">
+      <div class="feature-head">${tag("patient")}<h3 class="card-h">My doctor and my reports</h3>
+        <span class="small muted">Your ID: <b>${esc(profile.public_id || "")}</b></span></div>
+      <div class="dash-grid">
+        <div class="card">
+          <h3 class="card-h">My doctor</h3>
+          ${d ? `<div class="team-row"><div class="avatar big">${esc((d.full_name || "D")[0].toUpperCase())}</div>
+            <div class="team-info"><b>${esc(d.full_name || "Your doctor")}</b><div class="small muted">Doctor ID ${esc(d.public_id || "")}${d.city ? " · " + esc(d.city) : ""}</div>
+            ${d.hospital_name ? `<div class="small">${esc(d.hospital_name)}</div>` : ""}
+            ${d.hospital_phone ? `<div class="small">Hospital: <a href="tel:${esc(d.hospital_phone)}">${esc(d.hospital_phone)}</a></div>` : ""}
+            ${d.clinic_phone ? `<div class="small">Clinic: <a href="tel:${esc(d.clinic_phone)}">${esc(d.clinic_phone)}</a></div>` : ""}</div></div>`
+          : `<p class="muted small">You are not linked to a doctor yet. Register again with your doctor's ID, or ask them to link you.</p>`}
+        </div>
+        <div class="card">
+          <h3 class="card-h">Send an update to my doctor</h3>
+          <p class="small muted">Keep your doctor informed: upload a new report or a follow-up scan.</p>
+          ${d ? `<form id="upd-form" class="form-stack">
+            <label class="field"><span>File (PDF or image)</span><input type="file" id="upd-file" accept="application/pdf,image/*" required /></label>
+            <label class="field"><span>Type</span><select id="upd-type"><option value="follow-up">Follow-up</option><option value="ultrasound">Ultrasound</option><option value="ct">CT scan</option><option value="lab">Lab report</option><option value="other">Other</option></select></label>
+            <label class="field"><span>What has changed? (optional)</span><textarea id="upd-note" rows="2" placeholder="e.g. pain on the right side since last week"></textarea></label>
+            <div class="row-btns" style="justify-content:flex-end"><button class="btn btn-primary" type="submit" id="upd-go">Send update</button></div>
+            <p class="small" id="upd-msg"></p></form>` : `<p class="muted small">Link a doctor first to send updates.</p>`}
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 class="card-h">Reports from my doctor</h3>
+        ${fromDoctor.length ? `<div class="files">${fromDoctor.map((r) => `<div class="file"><b>${esc(r.title || r.file_name)}</b>
+          <div class="small muted">${esc(r.report_type)} · ${fmt(r.created_at)}</div>${r.note ? `<div class="small">${esc(r.note)}</div>` : ""}
+          ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`).join("")}</div>`
+          : `<p class="muted small">Your doctor has not uploaded a report yet.</p>`}
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 class="card-h">My updates to my doctor</h3>
+        ${myUpdates.length ? `<div class="hist">${myUpdates.map((r) => `<div class="hist-row"><span class="small muted">${fmt(r.created_at)}</span>
+          <span class="small">${esc(r.title || r.file_name)}${r.note ? " · " + esc(r.note) : ""}</span>
+          <span class="small ${r.seen_by_doctor ? "ok" : "muted"}">${r.seen_by_doctor ? "seen by doctor" : "not yet seen"}</span></div>`).join("")}</div>`
+          : `<p class="muted small">Nothing sent yet.</p>`}
+      </div>
+    </section>`);
+  const f = document.getElementById("upd-form");
+  if (f && d) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const file = document.getElementById("upd-file").files[0], msg = document.getElementById("upd-msg");
+    if (!file) return;
+    document.getElementById("upd-go").disabled = true; msg.textContent = "Sending…";
+    try {
+      await S.uploadReport({ role: "patient", patientId: profile.id, doctorId: d.doctor_id, file,
+        reportType: document.getElementById("upd-type").value, title: "Update: " + file.name, note: document.getElementById("upd-note").value.trim() });
+      toastPass("Update sent to your doctor"); ctx.go("home");
+    } catch (err) { msg.textContent = err.message; document.getElementById("upd-go").disabled = false; }
+  };
 }

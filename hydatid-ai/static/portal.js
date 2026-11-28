@@ -42,6 +42,7 @@ function setMode(mode) {
   document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
   $("up-only").hidden = mode !== "up";
   $("code-row").hidden = PORTAL !== "doctor";
+  $("docid-row").hidden = PORTAL !== "patient";
   $("auth-go").textContent = mode === "up" ? "Create account" : "Sign in";
   $("a-pass").autocomplete = mode === "up" ? "new-password" : "current-password";
   $("a-name").required = mode === "up";
@@ -88,7 +89,13 @@ async function onSubmit(e) {
       // checked BEFORE the account exists, so a wrong code leaves nothing behind
       if (!(await S.checkAccessCode(code))) throw new Error("That is not a valid clinician access code. Ask your hospital admin, or use a sample code (see the hint under the box).");
     }
-    const out = await S.signUp({ email, password, full_name: name, role: PORTAL, doctor_code: code });
+    let docId = "";
+    if (PORTAL === "patient") {
+      docId = $("a-docid").value.trim().toLowerCase();
+      if (!docId) throw new Error("Enter your doctor's ID (for example doctor_001). Ask your doctor for it.");
+      if (!(await S.checkDoctorId(docId))) throw new Error("No doctor has that ID. Check it with your doctor.");
+    }
+    const out = await S.signUp({ email, password, full_name: name, role: PORTAL, doctor_code: code, doctor_public_id: docId || null });
     if (out.confirm) {
       say("Account created. Check your email to confirm, then sign in.", "ok");
       go.disabled = false;

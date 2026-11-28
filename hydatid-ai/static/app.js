@@ -69,6 +69,7 @@ function setView(name, push = true) {
   if (push) history.replaceState(null, "", "#" + name);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (S.store.configured && S.store.profile && S.store.profile.role === "patient" && ["assess", "twin", "whatif"].includes(name)) return setView("reports");
+  if (name === "assess" && ASSESS_PATIENT && ASSESS_PATIENT.public_id) { $("#p-id").value = ASSESS_PATIENT.public_id; $("#p-email").value = ASSESS_PATIENT.email || ""; }
   const init = { explore: initExplorer, twin: initTwin, whatif: initWhatif, graph: initGraph, reports: initReports, records: initRecords }[name];
   if (init && !inited[name]) { inited[name] = true; requestAnimationFrame(init); }
   if (name === "twin" && inited.twin) loadPatients();
@@ -103,6 +104,7 @@ async function init() {
   await S.initStore();
   setupAuth();
   { const op = sessionStorage.getItem("openPatient"); if (op) { TWIN_PICK = op; sessionStorage.removeItem("openPatient"); } }
+  { const ap = sessionStorage.getItem("assessPatient"); if (ap) { sessionStorage.removeItem("assessPatient"); ASSESS_PATIENT = JSON.parse(ap); } }
   if (!S.store.configured) {
     const b = document.createElement("div"); b.className = "local-mode";
     b.textContent = "Local demo mode: Supabase is not connected, so there is no sign-in and data stays on this computer.";
@@ -590,9 +592,11 @@ function setStatus(saved) {
   else { s.textContent = over ? `Overriding AI (${LAST.result.stage} → ${$("#final-stage").value})` : "Not yet confirmed"; s.className = "small " + (over ? "ovr" : "muted"); }
 }
 let SAVED_CODE = null;
+let ASSESS_PATIENT = null;   // set when a doctor picks a linked patient ("Analyse") in My patients
 function recordFromLast() {
   const r = LAST.result;
-  return { assessment_code: r.passport.assessment_id, patient_code: $("#p-id").value.trim(), patient_email: $("#p-email").value.trim() || null,
+  return { assessment_code: r.passport.assessment_id, patient_id: ASSESS_PATIENT ? ASSESS_PATIENT.patient_id : null,
+    patient_code: $("#p-id").value.trim(), patient_email: $("#p-email").value.trim() || null,
     patient_age: $("#p-age").value ? parseInt($("#p-age").value, 10) : null, patient_sex: $("#p-sex").value || null,
     findings: LAST.case, result: r, ai_stage: r.stage, ai_confidence: r.confidence, final_stage: $("#final-stage").value,
     note: $("#note").value || null, report_text: MODE === "text" ? $("#report").value : null,

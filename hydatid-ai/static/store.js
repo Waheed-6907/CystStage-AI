@@ -32,8 +32,8 @@ export async function signIn(email, password) {
   await loadProfile(data.user);
 }
 
-export async function signUp({ email, password, full_name, role, doctor_code }) {
-  const { data, error } = await store.sb.auth.signUp({ email, password, options: { data: { full_name, role, doctor_code } } });
+export async function signUp({ email, password, full_name, role, doctor_code, doctor_public_id }) {
+  const { data, error } = await store.sb.auth.signUp({ email, password, options: { data: { full_name, role, doctor_code, doctor_public_id } } });
   if (error) throw error;
   if (!data.session) return { confirm: true };
   await loadProfile(data.user);
@@ -246,4 +246,47 @@ function changes(prev, cur) {
   }
   Object.keys(LABEL).forEach((k) => { if (a[k] !== b[k] && a[k] && b[k] && a[k] !== "unknown" && b[k] !== "unknown") out.push(`${LABEL[k]}: ${a[k]} -> ${b[k]}`); });
   return out.length ? out : ["No structural change reported"];
+}
+
+/* ---------- doctor ↔ patient (see supabase/doctor_patient_links.sql) ---------- */
+export async function checkDoctorId(id) {
+  const { data, error } = await store.sb.rpc("check_doctor_id", { p_id: id });
+  if (error) throw error;
+  return !!data;
+}
+// DOCTOR: the patients linked to this doctor, with readable IDs and new updates
+export async function myPatients() {
+  const { data, error } = await store.sb.rpc("my_patients");
+  if (error) throw error;
+  return data || [];
+}
+// PATIENT: the doctor this patient registered with
+export async function myDoctor() {
+  const { data, error } = await store.sb.rpc("my_doctor");
+  if (error) throw error;
+  return data || [];
+}
+export async function markUpdatesSeen(patientId) {
+  const { error } = await store.sb.rpc("mark_updates_seen", { p_patient: patientId });
+  if (error) throw error;
+}
+// reports the patient can see: the doctor's uploads and the patient's own updates
+export async function patientReports() {
+  const { data, error } = await store.sb.from("patient_reports").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return Promise.all((data || []).map(async (r) => ({
+    ...r, url: (await store.sb.storage.from("patient-reports").createSignedUrl(r.storage_path, 600)).data?.signedUrl || null })));
+}
+// upload a report file. role "doctor" sends it to the patient; role "patient" sends an update to their doctor.
+export async function uploadReport({ role, patientId, doctorId, file, reportType, title, note }) {
+  const safe = file.name.replace(/[^A-Za-z0-9._-]/g, "_");
+  const path = `${store.user.id}/${Date.now()}-${safe}`;
+  const up = await store.sb.storage.from("patient-reports").upload(path, file, { contentType: file.type || "application/octet-stream" });
+  if (up.error) throw up.error;
+  const row = { uploaded_by: store.user.id, uploaded_role: role, patient_id: patientId, doctor_id: doctorId || null,
+    report_type: reportType || "other", title: title || file.name, note: note || null, storage_path: path,
+    file_name: file.name, content_type: file.type || null, size_bytes: file.size };
+  const { error } = await store.sb.from("patient_reports").insert(row);
+  if (error) throw error;
+  return path;
 }
