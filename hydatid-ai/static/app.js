@@ -793,6 +793,12 @@ async function openPatient(id) {
     $("#twin-who").hidden = false;
     $("#timeline").innerHTML = ""; $("#chart").innerHTML = ""; $("#changes").innerHTML = ""; $("#verdict").hidden = true;
     $("#twin-badge").textContent = "–"; $("#twin-sel").textContent = "no analysis yet";
+    // nothing to chart yet: show what happens next instead of empty panels
+    $("#chart").innerHTML = `<div class="next-steps">
+      <div class="ns"><span class="ns-n">1</span><div><b>Analyse the latest report or scan</b><span class="small muted">Assess → Analyse. The stage and evidence are saved to this patient.</span></div></div>
+      <div class="ns"><span class="ns-n">2</span><div><b>Confirm the stage with the clinician</b><span class="small muted">The decision is recorded with a note, so the timeline stays traceable.</span></div></div>
+      <div class="ns"><span class="ns-n">3</span><div><b>Save to digital twin</b><span class="small muted">Each saved exam becomes a point on the size and stage chart.</span></div></div></div>`;
+    $("#changes").innerHTML = `<li>No changes yet. The timeline starts at the first saved analysis.</li><li>Reports and updates from the patient and the doctor are listed below the header.</li>`;
     renderPatientFiles();
     return;
   }
@@ -1014,7 +1020,7 @@ function applyRole() {
 
 /* ============================ MY REPORTS (patient) ============================ */
 let REPORTS = [];
-function initReports() { viewers.rep = createRealBody($("#rep-3d"), { distance: 3.6, stage: "CE1", size: 5 }); loadReports(); }
+function initReports() { viewers.rep = createRealBody($("#rep-3d"), { distance: 3.4, stage: "CE1", size: 5 }); loadReports(); }
 async function loadReports() {
   if (!S.store.configured) { $("#rep-empty").hidden = false; return; }
   try { REPORTS = await S.myReports(); } catch (e) { return toast(e.message); }

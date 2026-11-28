@@ -876,3 +876,14 @@ body[data-role="doctor"] .patient-only{display:none !important}
 .ij-type{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-bottom:12px}
 .ij-type>div{background:var(--soft,#F8FAFC);border-radius:12px;padding:9px 11px;display:grid;gap:2px}
 .ij-type b{font-size:14px}
+
+/* reports: the 3D body fills its column instead of leaving empty space under it */
+#rep-detail>.card:first-child{display:flex;flex-direction:column}
+.rep-3d-box{flex:1 1 auto;min-height:680px;height:auto}
+@media(max-width:980px){.rep-3d-box{min-height:520px}}
+
+/* digital twin with no analysis yet: what happens next */
+.next-steps{display:grid;gap:10px;padding:4px 0}
+.ns{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:#F7FAFB;border:1px solid var(--line)}
+.ns b{display:block;font-size:14px;margin-bottom:2px}
+.ns-n{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
