@@ -286,6 +286,31 @@ export function createAnatomyViewer(el, opts = {}) {
   controls.minDistance = 2.2; controls.maxDistance = 8; controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
   let idleAt = 0; controls.addEventListener("start", () => { controls.autoRotate = false; idleAt = performance.now(); });
 
+  // cinematic camera: an eased dolly to a framing (whole body, organ or cyst), with the look-at point gliding too
+  let flight = null, tourTimers = [];
+  const LIVER_AT = new THREE.Vector3(-0.12, 0.03, 0);
+  const FRAMES = { body: () => ({ d: 6.4, at: new THREE.Vector3(0, 0.05, 0) }), organ: () => ({ d: 2.7, at: LIVER_AT.clone() }), cyst: () => ({ d: 1.15, at: target.clone() }) };
+  function fly(dist, lookAt, ms = 1600) {
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    flight = { t0: performance.now(), ms, d0: camera.position.distanceTo(controls.target), d1: dist, from: controls.target.clone(), to: lookAt.clone(), dir };
+    controls.autoRotate = false; idleAt = performance.now();
+  }
+  function stepFlight() {
+    if (!flight) return;
+    const p = Math.min(1, (performance.now() - flight.t0) / flight.ms);
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // ease in-out cubic
+    controls.target.lerpVectors(flight.from, flight.to, e);
+    camera.position.copy(controls.target).addScaledVector(flight.dir, flight.d0 + (flight.d1 - flight.d0) * e);
+    if (p >= 1) flight = null;
+  }
+  function zoomTo(name, ms = 1600) { const f = FRAMES[name] && FRAMES[name](); if (f) fly(f.d, f.at, ms); }
+  function tour() {
+    tourTimers.forEach(clearTimeout); tourTimers = [];
+    zoomTo("body", 900);
+    tourTimers.push(setTimeout(() => zoomTo("organ", 1800), 2200));
+    tourTimers.push(setTimeout(() => zoomTo("cyst", 1800), 4600));
+  }
+
   scene.add(buildTorso());
   const liverPack = buildLiver(); const liver = new THREE.Group(); liver.add(liverPack.group);
   // gall bladder with a glossy bile surface, and the big vessels
@@ -510,7 +535,7 @@ export function createAnatomyViewer(el, opts = {}) {
   renderer.setAnimationLoop(() => {
     if (!visible || !el.offsetParent) return;
     if (!controls.autoRotate && performance.now() - idleAt > 7000) controls.autoRotate = true;
-    const t = clock.getElapsedTime(); controls.update();
+    const t = clock.getElapsedTime(); stepFlight(); controls.update();
     cystPos.lerp(target, 0.12); cystRoot.position.copy(cystPos);
     cystRoot.scale.setScalar(1 + 0.02 * Math.sin(t * 2.2));
     glow.position.copy(cystPos); glow.scale.setScalar(cystR * 4.2 * (1 + 0.06 * Math.sin(t * 3)));
@@ -530,5 +555,5 @@ export function createAnatomyViewer(el, opts = {}) {
     tag.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h - 16}px) translate(-50%, -100%)`;
     renderer.render(scene, camera);
   });
-  return { set, setSlice, destroy: () => { renderer.setAnimationLoop(null); renderer.dispose(); el.innerHTML = ""; } };
+  return { set, setSlice, zoomTo, tour, destroy: () => { tourTimers.forEach(clearTimeout); renderer.setAnimationLoop(null); renderer.dispose(); el.innerHTML = ""; } };
 }
