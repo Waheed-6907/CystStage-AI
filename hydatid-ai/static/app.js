@@ -309,7 +309,7 @@ function renderScanView() {
   $("#sv-title").textContent = IMGPRED ? `Image AI: ${IMGPRED.stage} · ${(IMGPRED.prob * 100).toFixed(0)}%` : "Scan attached";
   $("#sv-note").textContent = IMGPRED
     ? "Toggle Heatmap to see where the image model looked. The final stage combines this with the report findings."
-    : "Image AI is not trained yet, so this scan is shown for the doctor but not scored. Run TRAIN_IMAGE_MODEL to enable it.";
+    : "Image AI is not available on this server, so this scan is shown for the doctor but not scored.";
 }
 
 /* ---- image + quality coach ---- */
