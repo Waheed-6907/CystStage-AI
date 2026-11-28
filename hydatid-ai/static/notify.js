@@ -31,7 +31,7 @@ function chime(kind) {
   } catch { /* no audio: the visual pop-up still shows */ }
 }
 
-const ICON = { doctor: "🩺", patient: "📄", info: "🔔" };
+const ICON = { doctor: "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M19 14c1.5-1.5 3-3.2 3-5.2A4.8 4.8 0 0 0 12 7a4.8 4.8 0 0 0-10 1.8c0 2 1.5 3.7 3 5.2L12 21z'/></svg>", patient: "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5'/></svg>", info: "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 21a2 2 0 0 0 4 0'/></svg>" };
 
 // show one pop-up. onOpen runs when the card is clicked
 export function notify({ kind = "info", title, body = "", onOpen = null, ttl = 7000, sound = true }) {

@@ -123,15 +123,15 @@ async function init() {
 /* ============================ HOME ============================ */
 function initHome() {
   const feats = [
-    ["🧠", "Self-doubt engine", "Says “review required” instead of guessing when judges disagree, findings are missing or the image is poor.", "assess"],
-    ["🧊", "3D stage explorer", "Every WHO stage as an interactive 3D model with labelled signs, in plain language for anyone.", "explore"],
-    ["🧬", "Cyst digital twin", "A life history for each cyst: stage, size and structural changes across examinations.", "twin"],
-    ["⚖️", "Doctor vs AI second opinion", "Doctor reads blind; the system compares and explains exactly which findings cause any disagreement.", "assess"],
-    ["🎛", "What-if simulator", "Change size, organ or complications and watch the guideline pathway respond live.", "whatif"],
-    ["🕸", "3D knowledge graph", "Sign → stage → phase → management: every rule the engine uses, explorable in 3D.", "graph"],
-    ["🚦", "Referral priority", "Urgent, expert, priority, routine or follow-up, with the reason spelled out.", "assess"],
-    ["🛂", "Assessment passport", "Every result carries an ID, input hash, engine, model and guideline versions.", "assess"],
-    ["🎙", "Voice + image quality coach", "Dictate the report; get sharpness, exposure and contrast checks on the scan image.", "assess"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12h4l3-7 4 14 3-7h4'/></svg>", "Self-doubt engine", "Says “review required” instead of guessing when judges disagree, findings are missing or the image is poor.", "assess"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l9 5-9 5-9-5z M3 13l9 5 9-5'/></svg>", "3D stage explorer", "Every WHO stage as an interactive 3D model with labelled signs, in plain language for anyone.", "explore"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l9 5-9 5-9-5z M3 13l9 5 9-5'/></svg>", "Cyst digital twin", "A life history for each cyst: stage, size and structural changes across examinations.", "twin"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v18 M5 7h14 M5 7l-3 6h6z M19 7l-3 6h6z'/></svg>️", "Doctor vs AI second opinion", "Doctor reads blind; the system compares and explains exactly which findings cause any disagreement.", "assess"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 14a8 8 0 1 1 16 0 M12 14l4-4'/></svg>", "What-if simulator", "Change size, organ or complications and watch the guideline pathway respond live.", "whatif"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l9 5-9 5-9-5z M3 13l9 5 9-5'/></svg>", "3D knowledge graph", "Sign → stage → phase → management: every rule the engine uses, explorable in 3D.", "graph"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg>", "Referral priority", "Urgent, expert, priority, routine or follow-up, with the reason spelled out.", "assess"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5'/></svg>", "Assessment passport", "Every result carries an ID, input hash, engine, model and guideline versions.", "assess"],
+    ["<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M5 11a7 7 0 0 0 14 0 M12 18v3'/></svg>", "Voice + image quality coach", "Dictate the report; get sharpness, exposure and contrast checks on the scan image.", "assess"],
   ];
   $("#features").innerHTML = feats.map(([i, t, d, go]) => `<div class="card feature reveal" data-go="${go}"><div class="fi">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join("");
   $$("#features [data-go]").forEach((el) => (el.onclick = () => setView(el.dataset.go)));
@@ -371,7 +371,7 @@ function renderQuality() {
       const c = v >= 55 ? "#15803D" : v >= 35 ? "#D97706" : "#B42318";
       return `<div class="q-row"><span>${k}</span><div class="q-bar"><i style="width:${v.toFixed(0)}%;background:${c}"></i></div><span class="${v >= 35 ? "q-ok" : "q-bad"}">${v >= 55 ? "Good" : v >= 35 ? "Fair" : "Poor"}</span></div>`;
     }).join("") +
-    `<div class="small ${q.issues.length ? "q-bad" : "q-ok"}">${q.issues.length ? "⚠ " + esc(q.issues.join(", ")) + " — consider capturing another view." : "✓ Image is usable for review."}</div>` +
+    `<div class="small ${q.issues.length ? "q-bad" : "q-ok"}">${q.issues.length ? "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg> " + esc(q.issues.join(", ")) + " — consider capturing another view." : "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg> Image is usable for review."}</div>` +
     `<div class="small muted">Generic checks only (sharpness, exposure, contrast, resolution); the cyst itself is not detected.</div>`;
 }
 
@@ -379,7 +379,7 @@ function renderQuality() {
 async function runImageJudge() {
   const box = $("#img-judge"); box.hidden = false; IMGPRED = null;
   if (!IMGSTAT || !IMGSTAT.available) {
-    box.innerHTML = `<div class="ij-note">🧠 Image AI: not trained.</div>`;
+    box.innerHTML = `<div class="ij-note"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12h4l3-7 4 14 3-7h4'/></svg> Image AI: not trained.</div>`;
     persistScan(null);
     return;
   }
@@ -393,7 +393,7 @@ async function runImageJudge() {
       `<div class="prob ${i === 0 ? "top" : ""}"><span>${s}</span><div class="prob-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span>${(p * 100).toFixed(0)}%</span></div>`).join("");
     box.innerHTML = `<div class="ij-head"><div><div class="small muted" style="font-weight:600">Image AI judge</div><div class="ij-stage" style="color:${col}">${r.stage}</div><div class="small" style="color:${col}">${phase} · ${(r.prob * 100).toFixed(0)}% sure</div></div>
       <div class="ij-sw"><button class="on" data-v="scan">Scan</button><button data-v="heat">Heatmap</button></div></div>
-      ${r.prob < 0.6 ? `<div class="ij-warn">⚠ Low confidence: ${r.stage} or ${r.second}? Get a specialist read.</div>` : ""}
+      ${r.prob < 0.6 ? `<div class="ij-warn"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg> Low confidence: ${r.stage} or ${r.second}? Get a specialist read.</div>` : ""}
       <div class="probs" style="border:0;padding:0">${bars}</div>
       <div class="ij-note">Heatmap (Grad-CAM) shows where the model looked. Engine: ${esc(r.model_used || "CNN")}, calibrated probabilities. Scored ${(r.test_accuracy * 100).toFixed(1)}% accuracy / ${r.test_macro_f1.toFixed(2)} macro-F1 on held-out test scans${r.cv ? ` (cross-validation ${(r.cv * 100).toFixed(1)}% ± ${(r.cv_std * 100).toFixed(1)}%)` : ""}. CE3a vs CE3b is separated by the report findings, not the image.</div>`;
     $$("#img-judge .ij-sw button").forEach((b) => (b.onclick = () => {
@@ -476,7 +476,7 @@ function render({ case: c, evidence, engine, result: r }) {
   const L = META.labels;
 
   // self-doubt banner
-  const sd = r.self_doubt, ico = { review: "⛔", caution: "⚠️", confident: "✅" }[sd.verdict];
+  const sd = r.self_doubt, ico = { review: "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 6l12 12 M18 6L6 18'/></svg>", caution: "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg>️", confident: "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg>" }[sd.verdict];
   $("#doubt").className = "doubt " + sd.verdict;
   $("#doubt").innerHTML = `<div class="d-ico">${ico}</div><div><div class="kicker">Self-doubt engine</div><h3>${esc(sd.title)}</h3>` +
     (sd.reasons.length ? `<ul>${sd.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
@@ -513,10 +513,10 @@ function render({ case: c, evidence, engine, result: r }) {
   $("#checks").innerHTML = Object.entries(r.checks).filter(([k]) => k !== "image_agrees").map(([k, ok]) => {
     const na = k !== "key_clues_present" && !r.ml_probs;
     const txt = na ? CHECK_TEXT[k][0].replace(/ \(.*\)/, "") + " (no ML model loaded)" : CHECK_TEXT[k][ok ? 0 : 1];
-    return `<li><span class="ic ${na ? "na" : ok ? "ok" : "no"}">${na ? "–" : ok ? "✓" : "!"}</span><span>${esc(txt)}</span></li>`;
+    return `<li><span class="ic ${na ? "na" : ok ? "ok" : "no"}">${na ? "–" : ok ? "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg>" : "!"}</span><span>${esc(txt)}</span></li>`;
   }).join("") + (IMGPRED ? (() => {
     const same = IMGPRED.stage === r.stage || (IMGPRED.stage === "CE3" && ["CE3a", "CE3b"].includes(r.stage));
-    return `<li><span class="ic ${same ? "ok" : "no"}">${same ? "✓" : "!"}</span><span>Image AI ${same ? "agrees" : "disagrees"}: sees ${IMGPRED.stage} (${(IMGPRED.prob * 100).toFixed(0)}%)</span></li>`;
+    return `<li><span class="ic ${same ? "ok" : "no"}">${same ? "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg>" : "!"}</span><span>Image AI ${same ? "agrees" : "disagrees"}: sees ${IMGPRED.stage} (${(IMGPRED.prob * 100).toFixed(0)}%)</span></li>`;
   })() : "");
   if (r.ml_probs) {
     const top = Object.entries(r.ml_probs).sort((a, b) => b[1] - a[1]);
@@ -576,7 +576,7 @@ function renderVs(data) {
   const r = data.result, c = data.case, L = META.labels, agree = DOC_STAGE === r.stage;
   $("#vs-doc").textContent = DOC_STAGE; $("#vs-doc").style.color = HEX[DOC_STAGE];
   $("#vs-ai").textContent = r.stage; $("#vs-ai").style.color = HEX[r.stage];
-  $("#vs-mid").innerHTML = agree ? `<span class="agree">✓ Agree</span>` : `<span class="disagree">≠ Disagree</span>`;
+  $("#vs-mid").innerHTML = agree ? `<span class="agree"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg> Agree</span>` : `<span class="disagree">≠ Disagree</span>`;
   if (agree) { $("#vs-detail").innerHTML = `<p class="small">Both independent reads reach <b>${r.stage}</b>. Agreement between human and AI raises trust in the stage.</p>`; return; }
   const docRule = META.rules.find((x) => x.stage === DOC_STAGE);
   const aiWhy = Object.entries(r.rule.fired_on).map(([k, v]) => `<li>${esc(L[k] || k)} = <b>${esc(v)}</b></li>`).join("") || "<li>No specific sign reported</li>";
@@ -802,7 +802,7 @@ async function renderPatientFiles() {
   const el = $("#twin-files"); if (!el) return;
   const pid = TWIN.info && TWIN.info.patient_id;
   el.hidden = !pid; if (!pid) { el.innerHTML = ""; return; }
-  el.innerHTML = `<h2 class="card-title"><span class="ico">📂</span>Reports, updates and concerns</h2><div class="muted small">Loading…</div>`;
+  el.innerHTML = `<h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg></span>Reports, updates and concerns</h2><div class="muted small">Loading…</div>`;
   let rec;
   try { rec = await S.patientRecordFor(pid); }
   catch (e) { el.innerHTML = `<h2 class="card-title">Reports, updates and concerns</h2><p class="err">${esc(e.message)}</p>`; return; }
@@ -815,7 +815,7 @@ async function renderPatientFiles() {
         ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open file</a>` : `<span class="muted">file unavailable</span>`}</span>
       <span class="small ${r.uploaded_role === "patient" ? (r.seen_by_doctor ? "ok" : "err") : "muted"}">${r.uploaded_role === "patient" ? (r.seen_by_doctor ? "from patient · seen" : "from patient · new") : "sent by you"}</span></div>`;
   el.innerHTML = `
-    <h2 class="card-title"><span class="ico">📂</span>Reports, updates and concerns <span class="muted small">${rec.reports.length} file${rec.reports.length === 1 ? "" : "s"}</span></h2>
+    <h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg></span>Reports, updates and concerns <span class="muted small">${rec.reports.length} file${rec.reports.length === 1 ? "" : "s"}</span></h2>
     <h4 class="small" style="margin:10px 0 6px">From the patient: updates and concerns (${from.length})</h4>
     ${from.length ? `<div class="hist">${from.map(row).join("")}</div>` : `<p class="muted small">The patient has not sent anything.</p>`}
     <h4 class="small" style="margin:14px 0 6px">Sent to the patient by you (${to.length})</h4>
@@ -1033,7 +1033,7 @@ async function openReport(i) {
 function renderLadder(r, c, evidence) {
   const L = META.labels, firedIdx = META.rules.findIndex((x) => x.stage === r.stage);
   const alt = new Set(r.rule.alternatives.map((a) => a.stage));
-  const sym = (v) => (v === "yes" || v === "complete" ? ["yes", "✓"] : v === "unknown" || v == null ? ["unk", "?"] : ["no", "✗"]);
+  const sym = (v) => (v === "yes" || v === "complete" ? ["yes", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg>"] : v === "unknown" || v == null ? ["unk", "?"] : ["no", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 6l12 12 M18 6L6 18'/></svg>"]);
   $("#sign-ladder").innerHTML = META.rules.map((rule, i) => {
     const [col, soft] = PHASE_STYLE[rule.stage];
     const state = i === firedIdx ? "fired" : i < firedIdx ? (alt.has(rule.stage) ? "possible" : "") : "skipped";
@@ -1171,8 +1171,8 @@ function renderVerdict(ex) {
   const a = ex[0], b = ex[ex.length - 1], dStage = ord[b.final_stage] - ord[a.final_stage];
   const s0 = a.case.size_cm, s1 = b.case.size_cm, dSize = s0 && s1 ? (s1 - s0) / s0 : null;
   let v, icon, col, soft, pos;
-  if (dStage > 0 || (dStage === 0 && dSize !== null && dSize <= -0.1)) { v = "Responding: the cyst is moving towards inactive"; icon = "📉"; col = "#15803D"; soft = "#DCFCE7"; pos = 85; }
-  else if (dStage < 0 || (dSize !== null && dSize >= 0.1)) { v = "Not responding: review the treatment plan"; icon = "⚠️"; col = "#B42318"; soft = "#FEE4E2"; pos = 15; }
+  if (dStage > 0 || (dStage === 0 && dSize !== null && dSize <= -0.1)) { v = "Responding: the cyst is moving towards inactive"; icon = "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-3'/></svg>"; col = "#15803D"; soft = "#DCFCE7"; pos = 85; }
+  else if (dStage < 0 || (dSize !== null && dSize >= 0.1)) { v = "Not responding: review the treatment plan"; icon = "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg>️"; col = "#B42318"; soft = "#FEE4E2"; pos = 15; }
   else { v = "Stable: no clear change yet"; icon = "⏸"; col = "#B45309"; soft = "#FEF0C7"; pos = 50; }
   const pts = [`Stage ${a.final_stage} → ${b.final_stage} over ${ex.length} exams (${a.date} → ${b.date})`];
   if (dSize !== null) pts.push(`Size ${s0} → ${s1} cm (${dSize > 0 ? "+" : ""}${(dSize * 100).toFixed(0)}%)`);

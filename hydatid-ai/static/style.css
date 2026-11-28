@@ -868,3 +868,6 @@ body[data-role="doctor"] .patient-only{display:none !important}
 .toast{animation:toastIn .45s cubic-bezier(.2,1.2,.3,1) both}
 @keyframes toastIn{from{opacity:0;transform:translate3d(60px,0,0)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view.on .hist-row,.view.on .file,.view.on .team-row,.view.on .hrow,.view.on .ref-item,.view.on .tx,.view.on .jstep,.view.on .tl-card,.view.on .ask li,.view.on .dtable tbody tr,.modal,.modal-wrap,.view.on h2,.view.on .eyebrow,.hero h1,.hero p,.hero-home h1,.hero-home p,.st.on,.toast{animation:none !important}}
+
+/* line icons replace emoji across the app: one weight, one colour, sized to the text */
+.li-ico{width:1.1em;height:1.1em;vertical-align:-0.2em;display:inline-block;flex:none}

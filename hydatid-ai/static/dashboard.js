@@ -51,14 +51,14 @@ export async function renderDoctor(root, ctx) {
       </header>
 
       <section class="kpis">
-        ${kpi(0, "Patients under care", k.patients, `${k.assessments_total ?? 0} assessments in total`, "", "👥")}
-        ${kpi(1, "This week", k.assessments_7d, "assessments in the last 7 days", "", "📅")}
-        ${kpi(2, "Need review", k.needs_review, "low AI confidence or CL", k.needs_review ? "alert" : "", "🔎")}
-        ${kpi(3, "Complications", k.complicated, "rupture, infection or leak reported", k.complicated ? "danger" : "", "⚠️")}
-        ${kpi(4, "Active or transitional", k.active_or_transitional, "need treatment planning", "", "💊")}
-        ${kpi(5, "CT scans stored", k.ct_scans, "in the secure scan store", "", "🩻")}
-        ${kpi(6, "PDF reports", k.pdf_reports, "issued to patients", "", "📄")}
-        ${kpi(7, "Live QR links", k.live_qr_links, "patient links still valid", "", "🔐")}
+        ${kpi(0, "Patients under care", k.patients, `${k.assessments_total ?? 0} assessments in total`, "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 21a7 7 0 0 1 14 0 M16 5a3.5 3.5 0 0 1 0 7 M22 21a7 7 0 0 0-5-6.7'/></svg>")}
+        ${kpi(1, "This week", k.assessments_7d, "assessments in the last 7 days", "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4'/></svg>")}
+        ${kpi(2, "Need review", k.needs_review, "low AI confidence or CL", k.needs_review ? "alert" : "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-5-5'/></svg>")}
+        ${kpi(3, "Complications", k.complicated, "rupture, infection or leak reported", k.complicated ? "danger" : "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg>️")}
+        ${kpi(4, "Active or transitional", k.active_or_transitional, "need treatment planning", "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M19 14c1.5-1.5 3-3.2 3-5.2A4.8 4.8 0 0 0 12 7a4.8 4.8 0 0 0-10 1.8c0 2 1.5 3.7 3 5.2L12 21z'/></svg>")}
+        ${kpi(5, "CT scans stored", k.ct_scans, "in the secure scan store", "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7h4l2-3h6l2 3h4v12H3z M12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'/></svg>")}
+        ${kpi(6, "PDF reports", k.pdf_reports, "issued to patients", "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5'/></svg>")}
+        ${kpi(7, "Live QR links", k.live_qr_links, "patient links still valid", "", "<svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4'/></svg>")}
       </section>
 
       <div class="dash-grid">
@@ -69,7 +69,7 @@ export async function renderDoctor(root, ctx) {
             ${q.map((r, i) => `<tr class="row-in" style="--d:${(i * 0.05).toFixed(2)}s">
               <td><span class="pri ${PRI[r.priority][1]}">${PRI[r.priority][0]}</span></td>
               <td><b>${esc(r.patient_code)}</b><div class="small muted">${esc(r.patient_email || "no email")}</div></td>
-              <td><span class="stg-pill" style="background:${HEX[r.final_stage] || "#64748B"}">${esc(r.final_stage)}</span>${r.complicated ? ` <span class="small" style="color:#B91C1C">⚠ complication</span>` : ""}</td>
+              <td><span class="stg-pill" style="background:${HEX[r.final_stage] || "#64748B"}">${esc(r.final_stage)}</span>${r.complicated ? ` <span class="small" style="color:#B91C1C"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg> complication</span>` : ""}</td>
               <td>${r.size_cm ? esc(r.size_cm) + " cm" : "–"}</td>
               <td>${fmt(r.exam_date)}</td>
               <td><button class="btn" data-open="${esc(r.patient_code)}">Open</button></td></tr>`).join("")}
@@ -278,7 +278,7 @@ async function renderCareAndMap(root, ctx, last, st, tx, my) {
     <div class="card map-card">
       <div class="map-head"><div><h3 class="card-h">Hospitals near you</h3>
         <p class="small muted" id="map-note">Finding your location…</p></div>
-        <button class="btn" id="loc-btn">📍 Use my location</button></div>
+        <button class="btn" id="loc-btn"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'/></svg> Use my location</button></div>
       <div class="map-grid"><div id="pt-map" class="map"></div><div class="hlist" id="hlist"><div class="muted small">Loading hospitals…</div></div></div>
       <p class="small muted map-foot">Capabilities come from a demo directory and must be confirmed with each hospital before you travel. Distances are straight-line. Map data © OpenStreetMap contributors.</p>
     </div>`);
@@ -478,7 +478,7 @@ async function renderMyPass(root, my) {
   if (token) { try { qr = await S.makeQr(passLink(token)); } catch (e) { console.warn("qr", e); } }
   root.insertAdjacentHTML("beforeend", `
     <div class="card mypass-card" id="mypass">
-      <div class="mypass-qr">${qr ? `<img src="${qr}" alt="Your QR code" />` : `<div class="qr-empty">🔒</div>`}</div>
+      <div class="mypass-qr">${qr ? `<img src="${qr}" alt="Your QR code" />` : `<div class="qr-empty"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4'/></svg></div>`}</div>
       <div>
         <span class="eyebrow">Your QR code</span>
         <h3 class="card-h">${token ? "Show this to your doctor" : "Create your QR code"}</h3>
