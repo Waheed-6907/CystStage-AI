@@ -478,7 +478,7 @@ async function renderDoctorPatients(root, ctx, my) {
         ${list.map((p) => `<tr>
           <td><b>${esc(p.public_id)}</b></td><td>${esc(p.full_name || p.email || "")}</td>
           <td>${p.analyses || 0}</td><td>${p.last_exam ? fmt(p.last_exam) : "–"}</td>
-          <td>${Number(p.new_updates) ? `<button class="badge-new" data-seen="${esc(p.patient_id)}">${p.new_updates} new · mark seen</button>` : `<span class="muted small">none</span>`}</td>
+          <td>${Number(p.new_updates) ? `<button class="badge-new" data-detail="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">${p.new_updates} new · view</button>` : `<button class="btn btn-ghost" data-detail="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">View</button>`}</td>
           <td><div class="row-btns">
             <button class="btn btn-primary" data-assess="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}" data-email="${esc(p.email || "")}">Analyse</button>
             <button class="btn" data-upload="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">Upload report</button>
@@ -491,9 +491,50 @@ async function renderDoctorPatients(root, ctx, my) {
     ctx.go("assess");
   }));
   scope.querySelectorAll("[data-upload]").forEach((b) => (b.onclick = () => uploadModal(b.dataset.upload, b.dataset.pid, ctx)));
-  scope.querySelectorAll("[data-seen]").forEach((b) => (b.onclick = async () => {
-    try { await S.markUpdatesSeen(b.dataset.seen); b.textContent = "seen ✓"; b.disabled = true; } catch (e) { toastPass(e.message); }
-  }));
+  scope.querySelectorAll("[data-detail]").forEach((b) => (b.onclick = () => patientDetailModal(b.dataset.detail, b.dataset.pid, ctx)));
+}
+
+// DOCTOR: one linked patient's record: what they sent, what the doctor sent, and their analyses
+const KIND = { doctor: "Sent by you", patient: "From patient" };
+async function patientDetailModal(patientId, publicId, ctx) {
+  const d = openModal(`<span class="role-tag doctor">Doctor</span><h3 class="card-h">Patient ${escText(publicId)}</h3>
+    <div id="pd-body"><div class="muted small">Loading…</div></div>`);
+  const body = d.querySelector("#pd-body");
+  let rec;
+  try { rec = await S.patientRecordFor(patientId); }
+  catch (e) { body.innerHTML = `<p class="err">${escText(e.message)}</p>`; return; }
+  const updates = rec.reports.filter((r) => r.uploaded_role === "patient");
+  const sent = rec.reports.filter((r) => r.uploaded_role === "doctor");
+  const unseen = updates.filter((r) => !r.seen_by_doctor).length;
+  const row = (r) => `<div class="hist-row" style="grid-template-columns:auto 1fr auto">
+      <span class="small muted">${fmt(r.created_at)}</span>
+      <span class="small"><b>${escText(r.title || r.file_name || "File")}</b> · ${escText(r.report_type || "other")}
+        ${r.note ? `<div class="muted">${escText(r.note)}</div>` : ""}
+        ${r.url ? `<a href="${escText(r.url)}" target="_blank" rel="noopener">Open file</a>` : `<span class="muted">file unavailable</span>`}</span>
+      <span class="small ${r.uploaded_role === "patient" ? (r.seen_by_doctor ? "ok" : "err") : "muted"}">${KIND[r.uploaded_role] || ""}${r.uploaded_role === "patient" ? (r.seen_by_doctor ? " · seen" : " · new") : ""}</span></div>`;
+  body.innerHTML = `
+    <h4 class="small" style="margin:14px 0 6px">Updates from the patient (${updates.length})</h4>
+    ${updates.length ? `<div class="hist">${updates.map(row).join("")}</div>` : `<p class="muted small">The patient has not sent anything yet.</p>`}
+    <div class="row-btns" style="margin-top:8px">
+      ${unseen ? `<button class="btn btn-primary" id="pd-seen">Mark ${unseen} as seen</button>` : ""}
+      <button class="btn" id="pd-upload">Upload report</button>
+      <button class="btn" id="pd-analyse">Analyse</button>
+    </div>
+    <h4 class="small" style="margin:16px 0 6px">Reports you sent (${sent.length})</h4>
+    ${sent.length ? `<div class="hist">${sent.map(row).join("")}</div>` : `<p class="muted small">No reports sent yet.</p>`}
+    <h4 class="small" style="margin:16px 0 6px">Analyses (${rec.analyses.length})</h4>
+    ${rec.analyses.length ? `<div class="hist">${rec.analyses.map((a) => `<div class="hist-row">
+      <span class="small muted">${fmt(a.exam_date)}</span><span class="stg-pill" style="background:#64748B">${escText(a.final_stage || a.ai_stage || "–")}</span>
+      <span class="small muted">${escText(a.assessment_code || "")}</span></div>`).join("")}</div>` : `<p class="muted small">No analysis saved for this patient yet.</p>`}`;
+  const seen = d.querySelector("#pd-seen");
+  if (seen) seen.onclick = async () => {
+    try { await S.markUpdatesSeen(patientId); closeModal(); toastPass("Updates marked as seen"); ctx.go("home"); }
+    catch (e) { toastPass(e.message); }
+  };
+  d.querySelector("#pd-upload").onclick = () => { closeModal(); uploadModal(patientId, publicId, ctx); };
+  d.querySelector("#pd-analyse").onclick = () => {
+    closeModal(); sessionStorage.setItem("assessPatient", JSON.stringify({ patient_id: patientId, public_id: publicId, email: "" })); ctx.go("assess");
+  };
 }
 
 function uploadModal(patientId, publicId, ctx) {

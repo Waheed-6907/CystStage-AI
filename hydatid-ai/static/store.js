@@ -277,6 +277,19 @@ export async function patientReports() {
   return Promise.all((data || []).map(async (r) => ({
     ...r, url: (await store.sb.storage.from("patient-reports").createSignedUrl(r.storage_path, 600)).data?.signedUrl || null })));
 }
+// DOCTOR: everything about one linked patient: their updates and reports (both directions), with short-lived links
+export async function patientRecordFor(patientId) {
+  const [r, a] = await Promise.all([
+    store.sb.from("patient_reports").select("*").eq("patient_id", patientId).order("created_at", { ascending: false }),
+    store.sb.from("assessments").select("id,assessment_code,exam_date,ai_stage,final_stage,created_at").eq("patient_id", patientId)
+      .order("exam_date", { ascending: false }),
+  ]);
+  if (r.error) throw r.error;
+  if (a.error) throw a.error;
+  const reports = await Promise.all((r.data || []).map(async (x) => ({
+    ...x, url: (await store.sb.storage.from("patient-reports").createSignedUrl(x.storage_path, 600)).data?.signedUrl || null })));
+  return { reports, analyses: a.data || [] };
+}
 // upload a report file. role "doctor" sends it to the patient; role "patient" sends an update to their doctor.
 export async function uploadReport({ role, patientId, doctorId, file, reportType, title, note }) {
   const safe = file.name.replace(/[^A-Za-z0-9._-]/g, "_");
