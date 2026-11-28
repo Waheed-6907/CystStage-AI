@@ -495,7 +495,8 @@ function render({ case: c, evidence, engine, result: r }) {
   const stampEl = $("#review-stamp"); stampEl.hidden = !r.needs_review;
   if (r.needs_review) { stampEl.style.animation = "none"; void stampEl.offsetWidth; stampEl.style.animation = ""; }
   viewers.assess.setStage(r.stage, c.size_cm);
-  viewers.body.set({ stage: r.stage, size: c.size_cm, organ: c.organ });
+  // the cyst is drawn where the report says it is; a location that is not stated is not invented
+  viewers.body.set({ stage: r.stage, size: c.size_cm, organ: c.organ, segment: c.segment || null, lobe: c.lobe || null, depth: c.depth || "central" });
   $("#assess-site").textContent = ({ liver: "LIVER", lung: "RIGHT LUNG", other: "OTHER ORGAN" }[c.organ] || "ORGAN NOT STATED");
   $("#assess-cstage").textContent = r.stage + " · " + SHORT_PHASE[r.stage].toUpperCase();
 
