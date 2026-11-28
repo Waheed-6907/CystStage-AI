@@ -3,7 +3,7 @@
 // Patients: a plain-language journey (where the cyst is, what changed, what to ask, their files).
 import * as S from "/static/store.js";
 import { mountMap } from "/static/map.js";
-import { t, setLang, LANGS, LANG } from "/static/i18n.js";
+import { t, setLang, LANGS, LANG } from "/static/patient_lang.js";
 
 const ORDER = ["CL", "CE1", "CE2", "CE3a", "CE3b", "CE4", "CE5"];
 const PRI = { 1: ["Urgent", "pri-1"], 2: ["Review", "pri-2"], 3: ["Treat", "pri-3"], 4: ["Follow-up", "pri-4"] };

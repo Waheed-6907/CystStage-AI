@@ -2,7 +2,7 @@
 // Uses Supabase Realtime when the table is in the publication, and polls every 15 seconds as a fallback.
 import * as S from "/static/store.js";
 import { notify, alertModal } from "/static/notify.js";
-import { t } from "/static/i18n.js";
+import { t } from "/static/patient_lang.js";
 
 const POLL_MS = 15000;
 let started = false;
