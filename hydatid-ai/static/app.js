@@ -92,13 +92,11 @@ function observeReveals() {
 /* ============================ INIT ============================ */
 async function init() {
   META = await getJSON("/api/meta");
-  const b = $("#model-badge");
-  b.textContent = META.model_loaded ? "Rules + ML model active" : "Rules only · ML model not loaded";
-  if (!META.model_loaded) b.classList.add("badge-off");
+  // the top-bar status badges were removed; the disclaimer stays in the page footer
   if (!META.llm_available) { $("#use-llm").disabled = true; $("#use-llm").closest(".toggle").title = "Set ANTHROPIC_API_KEY or GEMINI_API_KEY to enable"; }
 
   IMGSTAT = await getJSON("/api/image/status").catch(() => ({ available: false }));
-  if (IMGSTAT.available) { const ib = $("#img-badge"); ib.hidden = false; ib.textContent = `Image AI · ${(IMGSTAT.metrics.test_accuracy * 100).toFixed(0)}% test acc.`; }
+  // the image-model badge was removed from the top bar
   { const ds = await getJSON("/api/demo_scans").catch(() => ({ scans: {} })); SCANS = ds.scans || {}; SIM = !!ds.simulated; }
   $$(".nav button").forEach((btn) => (btn.onclick = () => setView(btn.dataset.view)));
   $$("[data-go]").forEach((el) => (el.onclick = () => setView(el.dataset.go)));
