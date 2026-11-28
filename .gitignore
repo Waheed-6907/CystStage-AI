@@ -8,3 +8,4 @@ hydatid-ai/static/demo_scans/
 supabase_config.json
 hydatid-ai/data/shares/
 hydatid-ai/data/feedback.jsonl
+hydatid-ai/static/models/3d-vh-m-united.glb

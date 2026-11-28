@@ -3,6 +3,27 @@
 import * as THREE from "three";
 import { OrbitControls } from "/static/vendor/OrbitControls.js";
 import { GLTFLoader } from "/static/vendor/GLTFLoader.js";
+
+// the whole male body (Visible Human, NIH): loaded once per page and shared by every panel
+const BODY_URL = "/static/models/3d-vh-m-united.glb";
+let BODY_GLTF = null, BODY_LOADING = false; const BODY_WAITING = [];
+function loadBodyShared(cb) {
+  if (BODY_GLTF) return cb(BODY_GLTF);
+  BODY_WAITING.push(cb);
+  if (BODY_LOADING) return;
+  BODY_LOADING = true;
+  new GLTFLoader().load(BODY_URL, (gltf) => { BODY_GLTF = gltf; BODY_WAITING.splice(0).forEach((f) => f(gltf)); },
+    undefined, (e) => console.warn("whole body model did not load", e));
+}
+// the parts we draw: skin see-through, organs in their real colours, bones pale
+const BODY_KEEP = /skin|integumentary|liver|hepat|gallbladder|biliary|lung|kidney|heart|spleen|vertebr|spine|rib|skelet|sternum|pelvis/i;
+function bodyStyle(name) {
+  if (/skin|integumentary/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0xe9c9b0, roughness: 0.6, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
+  if (/liver|hepat|gallbladder|biliary/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0x7d2e22, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, sheen: 0.2 });
+  if (/lung/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0xd98c86, roughness: 0.8, transparent: true, opacity: 0.38, depthWrite: false });
+  if (/kidney|spleen|heart/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0x9b3d3a, roughness: 0.55, clearcoat: 0.2, transparent: true, opacity: 0.85 });
+  return new THREE.MeshPhysicalMaterial({ color: 0xe8e0cc, roughness: 0.7, transparent: true, opacity: 0.32, depthWrite: false });
+}
 import { STLLoader } from "/static/vendor/STLLoader.js";
 
 export const SEG_SEEDS = {
@@ -289,7 +310,7 @@ export function createAnatomyViewer(el, opts = {}) {
   // cinematic camera: an eased dolly to a framing (whole body, organ or cyst), with the look-at point gliding too
   let flight = null, tourTimers = [];
   const LIVER_AT = new THREE.Vector3(-0.12, 0.03, 0);
-  const FRAMES = { body: () => ({ d: 6.4, at: new THREE.Vector3(0, 0.05, 0) }), organ: () => ({ d: 2.7, at: LIVER_AT.clone() }), cyst: () => ({ d: 1.15, at: target.clone() }) };
+  const FRAMES = { body: () => ({ d: 6.4, at: new THREE.Vector3(0, 0.05, 0) }), organ: () => ({ d: 2.6, at: (bodyReady && bodyLiverC ? bodyLiverC : LIVER_AT).clone() }), cyst: () => ({ d: 1.15, at: target.clone() }) };
   function fly(dist, lookAt, ms = 1600) {
     const dir = camera.position.clone().sub(controls.target).normalize();
     flight = { t0: performance.now(), ms, d0: camera.position.distanceTo(controls.target), d1: dist, from: controls.target.clone(), to: lookAt.clone(), dir };
@@ -312,6 +333,7 @@ export function createAnatomyViewer(el, opts = {}) {
   }
 
   scene.add(buildTorso());
+  const torsoRef = scene.children.find((c) => c.geometry && c.geometry.type === "LatheGeometry");
   const liverPack = buildLiver(); const liver = new THREE.Group(); liver.add(liverPack.group);
   // gall bladder with a glossy bile surface, and the big vessels
   const gb = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.2, 12, 24), new THREE.MeshPhysicalMaterial({ color: 0x3f5a22, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.9, sheen: 0.3 }));
@@ -480,20 +502,47 @@ export function createAnatomyViewer(el, opts = {}) {
   }
   const radiusFor = (cm) => Math.min(0.36, Math.max(0.08, (cm || 5) * 0.05));
 
+  // whole body: placed so the liver and lungs sit where they are in a real body
+  let bodyRoot = null, bodyReady = false, bodyLiverC = null, bodyLungC = null;
+  if (opts.body) loadBodyShared((gltf) => {
+    bodyRoot = gltf.scene.clone(true);
+    bodyRoot.traverse((o) => {
+      if (!o.isMesh) return;
+      let n = o, hit = null;
+      while (n && !hit) { if (BODY_KEEP.test(n.name || "")) hit = n.name; n = n.parent; }
+      if (!hit) { o.visible = false; return; }
+      o.material = bodyStyle(hit); o.castShadow = false; o.receiveShadow = true;
+    });
+    bodyRoot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(bodyRoot), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const s = 3.0 / size.y;
+    bodyRoot.scale.setScalar(s); bodyRoot.position.copy(c).multiplyScalar(-s);
+    bodyRoot.updateMatrixWorld(true);
+    const liverNode = bodyRoot.getObjectByName("VH_M_liver"), lungNode = bodyRoot.getObjectByName("VH_M_lungs");
+    if (liverNode) bodyLiverC = new THREE.Box3().setFromObject(liverNode).getCenter(new THREE.Vector3());
+    if (lungNode) bodyLungC = new THREE.Box3().setFromObject(lungNode).getCenter(new THREE.Vector3());
+    bodyRoot.visible = false; scene.add(bodyRoot); bodyReady = !!bodyLiverC;
+    if (lastArgs) set(lastArgs);
+  });
+
   function set({ organ: o = "liver", stage: st = "CE1", size: sz = 5, segment = null, lobe = null, depth = "central" } = {}) {
     lastArgs = { organ: o, stage: st, size: sz, segment, lobe, depth };
     organ = o === "lung" ? "lung" : "liver";
-    stage = st; size = sz || 5; cystR = radiusFor(size);
-    liver.visible = organ === "liver"; lungs.group.visible = organ === "lung" && !glbReady;
-    if (glbRoot) glbRoot.visible = organ === "lung";
+    stage = st; size = sz || 5; cystR = bodyReady ? Math.max(0.02, size * 0.0085) : radiusFor(size); // real scale in the whole body
+    const useBody = bodyReady;
+    if (bodyRoot) bodyRoot.visible = useBody;
+    if (torsoRef) torsoRef.visible = !useBody;
+    liver.visible = !useBody && organ === "liver"; lungs.group.visible = !useBody && organ === "lung" && !glbReady;
+    if (glbRoot) glbRoot.visible = !useBody && organ === "lung";
     hotSeg = segment && SEG_SEEDS[segment] ? [segment] : [];
     hotLobe = lobe && LOBE_SEEDS[lobe] ? lobe : null;
     paintLiver(); paintLungs();
     let p;
-    if (organ === "liver") p = hotSeg.length ? segCentre[hotSeg[0]].clone() : new THREE.Vector3(-0.2, 0.0, 0.1);
+    if (bodyReady) p = (organ === "liver" ? bodyLiverC : (bodyLungC || bodyLiverC)).clone();
+    else if (organ === "liver") p = hotSeg.length ? segCentre[hotSeg[0]].clone() : new THREE.Vector3(-0.2, 0.0, 0.1);
     else p = hotLobe ? lobeCentre(hotLobe) : new THREE.Vector3(-0.45, 0.0, 0.0);
     // a named region sits a little inside the organ, so the cyst stays within the tissue rather than poking out
-    if (hotSeg.length || hotLobe) p.multiplyScalar(0.84);
+    if (!bodyReady && (hotSeg.length || hotLobe)) p.multiplyScalar(0.84);
     const outward = p.clone().normalize().multiplyScalar(depth === "superficial" ? 0.13 : depth === "deep" ? -0.12 : 0);
     target = p.add(outward);
     locName = organ === "liver"

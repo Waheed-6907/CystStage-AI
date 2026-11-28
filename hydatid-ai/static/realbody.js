@@ -5,7 +5,7 @@
 import { createAnatomyViewer } from "/static/anatomy3d.js";
 
 export function createRealBody(el, opts = {}) {
-  const view = createAnatomyViewer(el, { distance: opts.distance || 4.4, onPick: opts.onPick });
+  const view = createAnatomyViewer(el, { distance: opts.distance || 4.4, onPick: opts.onPick, body: true });
   const cur = { organ: opts.organ || "liver", stage: opts.stage || "CE1", size: opts.size || 5,
     segment: opts.segment || "VII", lobe: opts.lobe || "RLL", depth: opts.depth || "central" };
   const push = () => view.set({ ...cur });
