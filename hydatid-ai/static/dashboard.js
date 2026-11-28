@@ -30,13 +30,14 @@ export async function renderDoctor(root, ctx) {
   try { [k, mix, q] = await Promise.all([S.dashboardKpis(), S.stageMix(), S.triageQueue(20)]); }
   catch (e) { return fail(root, esc, e); }
   if (my !== SEQ) return;
-  const kpi = (label, val, sub, tone = "") =>
-    `<div class="kpi ${tone}"><div class="kpi-v">${val ?? 0}</div><div class="kpi-l">${label}</div><div class="kpi-s">${sub}</div></div>`;
   const top = Math.max(1, ...mix.map((m) => m.patients));
   const name = profile.full_name || profile.email || "colleague";
+  const kpi = (i, label, val, sub, tone = "", icon = "") =>
+    `<div class="kpi ${tone} rv" style="--d:${(i * 0.06).toFixed(2)}s"><span class="kpi-ico">${icon}</span>
+      <div class="kpi-v" data-count="${Number(val) || 0}">0</div><div class="kpi-l">${label}</div><div class="kpi-s">${sub}</div></div>`;
   root.innerHTML = `
     <div class="dash doctor">
-      <div class="dash-head">
+      <header class="dash-head rv">
         <div>
           <span class="eyebrow">Clinician workspace · ${fmt(new Date().toISOString())}</span>
           <h2>Good ${greeting()}, ${esc(name)}</h2>
@@ -47,47 +48,85 @@ export async function renderDoctor(root, ctx) {
           <button class="btn" data-go="twin">Digital twins</button>
           <button class="btn" data-go="records">Records</button>
         </div>
-      </div>
+      </header>
 
-      <div class="kpis">
-        ${kpi("Patients under care", k.patients, `${k.assessments_total ?? 0} assessments in total`)}
-        ${kpi("This week", k.assessments_7d, "assessments in the last 7 days")}
-        ${kpi("Need review", k.needs_review, "low AI confidence or CL", k.needs_review ? "alert" : "")}
-        ${kpi("Complications", k.complicated, "rupture, infection or leak reported", k.complicated ? "danger" : "")}
-        ${kpi("Active or transitional", k.active_or_transitional, "need treatment planning")}
-        ${kpi("CT scans stored", k.ct_scans, "in the secure scan store")}
-        ${kpi("PDF reports", k.pdf_reports, "issued to patients")}
-        ${kpi("Live QR links", k.live_qr_links, "patient links still valid")}
-      </div>
+      <section class="kpis">
+        ${kpi(0, "Patients under care", k.patients, `${k.assessments_total ?? 0} assessments in total`, "", "👥")}
+        ${kpi(1, "This week", k.assessments_7d, "assessments in the last 7 days", "", "📅")}
+        ${kpi(2, "Need review", k.needs_review, "low AI confidence or CL", k.needs_review ? "alert" : "", "🔎")}
+        ${kpi(3, "Complications", k.complicated, "rupture, infection or leak reported", k.complicated ? "danger" : "", "⚠️")}
+        ${kpi(4, "Active or transitional", k.active_or_transitional, "need treatment planning", "", "💊")}
+        ${kpi(5, "CT scans stored", k.ct_scans, "in the secure scan store", "", "🩻")}
+        ${kpi(6, "PDF reports", k.pdf_reports, "issued to patients", "", "📄")}
+        ${kpi(7, "Live QR links", k.live_qr_links, "patient links still valid", "", "🔐")}
+      </section>
 
       <div class="dash-grid">
-        <div class="card">
-          <h3 class="card-h">Triage queue</h3>
-          <p class="small muted">One row per patient, latest exam, most urgent first. Open a patient to see the full digital twin.</p>
-          ${q.length ? `<table class="tri"><thead><tr><th>Priority</th><th>Patient</th><th>Stage</th><th>Size</th><th>Last exam</th><th></th></tr></thead><tbody>
-            ${q.map((r) => `<tr>
+        <section class="card rv" style="--d:.05s">
+          <div class="sec-head"><h3 class="card-h">Triage queue</h3>
+            <span class="small muted">most urgent first</span></div>
+          ${q.length ? `<div class="tbl-wrap"><table class="dtable"><thead><tr><th>Priority</th><th>Patient</th><th>Stage</th><th>Size</th><th>Last exam</th><th></th></tr></thead><tbody>
+            ${q.map((r, i) => `<tr class="row-in" style="--d:${(i * 0.05).toFixed(2)}s">
               <td><span class="pri ${PRI[r.priority][1]}">${PRI[r.priority][0]}</span></td>
               <td><b>${esc(r.patient_code)}</b><div class="small muted">${esc(r.patient_email || "no email")}</div></td>
               <td><span class="stg-pill" style="background:${HEX[r.final_stage] || "#64748B"}">${esc(r.final_stage)}</span>${r.complicated ? ` <span class="small" style="color:#B91C1C">⚠ complication</span>` : ""}</td>
               <td>${r.size_cm ? esc(r.size_cm) + " cm" : "–"}</td>
               <td>${fmt(r.exam_date)}</td>
               <td><button class="btn" data-open="${esc(r.patient_code)}">Open</button></td></tr>`).join("")}
-          </tbody></table>` : `<div class="empty-note">No patients yet. Run an assessment and confirm it to start the queue.</div>`}
-        </div>
+          </tbody></table></div>` : `<div class="empty-note">No patients yet. Run an assessment and confirm it to start the queue.</div>`}
+        </section>
 
-        <div class="card">
-          <h3 class="card-h">Stage mix</h3>
-          <p class="small muted">Patients at each stage (latest exam).</p>
-          ${mix.map((m) => `<div class="mix-row"><span class="stg-pill" style="background:${HEX[m.stage]}">${m.stage}</span>
-            <div class="mix-bar"><i style="width:${((m.patients / top) * 100).toFixed(0)}%;background:${HEX[m.stage]}"></i></div>
-            <span>${m.patients}</span></div>`).join("")}
-          <div class="dash-links"><button class="btn" data-go="graph">Knowledge graph</button> <button class="btn" data-go="explore">3D stages</button></div>
-        </div>
+        <section class="card rv" style="--d:.12s">
+          <div class="sec-head"><h3 class="card-h">Stage mix</h3><span class="small muted">latest exam</span></div>
+          ${mix.map((m, i) => `<div class="mix-row" style="--d:${(i * 0.07 + 0.2).toFixed(2)}s">
+            <span class="stg-pill" style="background:${HEX[m.stage]}">${m.stage}</span>
+            <div class="mix-bar"><i data-w="${((m.patients / top) * 100).toFixed(0)}" style="background:${HEX[m.stage]}"></i></div>
+            <span class="mix-n">${m.patients}</span></div>`).join("")}
+          <div class="dash-links" style="margin-top:14px"><button class="btn" data-go="graph">Knowledge graph</button> <button class="btn" data-go="explore">3D stages</button></div>
+        </section>
       </div>
     </div>`;
   root.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
   root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openTwin(b.dataset.open)));
   await renderDoctorPatients(root, ctx, my);
+  if (my === SEQ) wireMotion(root);
+}
+
+// scroll rv, count-up numbers, bars that grow, and a reading-progress bar
+function wireMotion(root) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let bar = document.getElementById("scroll-progress");
+  if (!bar) { bar = document.createElement("div"); bar.id = "scroll-progress"; document.body.appendChild(bar); }
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
+  };
+  window.removeEventListener("scroll", wireMotion._onScroll);
+  wireMotion._onScroll = onScroll;
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  const countUp = (el) => {
+    const end = Number(el.dataset.count) || 0;
+    if (still || end === 0) { el.textContent = end; return; }
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(end * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const rv = (el) => {
+    el.classList.add("in");
+    el.querySelectorAll("[data-count]").forEach(countUp);
+    el.querySelectorAll("[data-w]").forEach((i) => (i.style.width = i.dataset.w + "%"));
+  };
+  const items = [...root.querySelectorAll(".rv, .row-in")];
+  if (still || !("IntersectionObserver" in window)) return items.forEach(rv);
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { rv(en.target); io.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  items.forEach((el) => io.observe(el));
 }
 
 /* ============================ PATIENT ============================ */
@@ -393,7 +432,7 @@ async function renderPasses(root, ctx, my) {
     <div class="card" id="passes-card">
       <div class="row-between"><div><h3 class="card-h">Patient QR codes you issued</h3>
         <p class="small muted" style="margin:0">Each code opens one patient's record after clinician sign-in. Revoke a code if it is lost or a patient stops using it.</p></div></div>
-      ${list.length ? `<table class="tri"><thead><tr><th>Patient</th><th>Issued</th><th>Opened</th><th></th></tr></thead><tbody>
+      ${list.length ? `<table class="dtable"><thead><tr><th>Patient</th><th>Issued</th><th>Opened</th><th></th></tr></thead><tbody>
         ${list.map((p) => `<tr><td><b>${esc(p.patient_code)}</b><div class="small muted">${esc(p.patient_email || "")}</div></td>
           <td>${fmt(p.created_at)}</td><td>${p.views || 0}×</td>
           <td><div class="row-btns"><button class="btn" data-showqr="${esc(p.token)}">Show QR</button>
@@ -470,12 +509,12 @@ async function renderDoctorPatients(root, ctx, my) {
   let list = [];
   try { list = await S.myPatients(); } catch (e) { console.warn("my patients", e); }
   if (my !== SEQ) return;
-  root.insertAdjacentHTML("beforeend", `
-    <section class="feature-block doctor-block" id="doctor-patients">
+  root.querySelector(".dash").insertAdjacentHTML("beforeend", `
+    <section class="card rv feature-block doctor-block" id="doctor-patients" style="--d:.1s">
       <div class="feature-head">${tag("doctor")}<h3 class="card-h">My patients</h3>
-        <span class="small muted">Only patients linked to your doctor ID (${esc(profile.public_id || "")}) appear here.</span></div>
-      ${list.length ? `<table class="tri"><thead><tr><th>Patient ID</th><th>Name</th><th>Analyses</th><th>Last exam</th><th>New from patient</th><th></th></tr></thead><tbody>
-        ${list.map((p) => `<tr>
+        <span class="small muted">linked to your doctor ID (${esc(profile.public_id || "")})</span></div>
+      ${list.length ? `<div class="tbl-wrap"><table class="dtable"><thead><tr><th>Patient ID</th><th>Name</th><th>Analyses</th><th>Last exam</th><th>From patient</th><th></th></tr></thead><tbody>
+        ${list.map((p, i) => `<tr class="row-in" style="--d:${(i * 0.05).toFixed(2)}s">
           <td><b>${esc(p.public_id)}</b></td><td>${esc(p.full_name || p.email || "")}</td>
           <td>${p.analyses || 0}</td><td>${p.last_exam ? fmt(p.last_exam) : "–"}</td>
           <td>${Number(p.new_updates) ? `<button class="badge-new" data-detail="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">${p.new_updates} new · view</button>` : `<button class="btn btn-ghost" data-detail="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">View</button>`}</td>
@@ -483,7 +522,7 @@ async function renderDoctorPatients(root, ctx, my) {
             <button class="btn btn-primary" data-assess="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}" data-email="${esc(p.email || "")}">Analyse</button>
             <button class="btn" data-upload="${esc(p.patient_id)}" data-pid="${esc(p.public_id)}">Upload report</button>
           </div></td></tr>`).join("")}
-      </tbody></table>` : `<div class="empty-note" style="margin-top:10px">No patients yet. Patients appear here after they register with your doctor ID (${esc(profile.public_id || "")}).</div>`}
+      </tbody></table></div>` : `<div class="empty-note">No patients yet. Patients appear here after they register with your doctor ID (${esc(profile.public_id || "")}).</div>`}
     </section>`);
   const scope = document.getElementById("doctor-patients");
   scope.querySelectorAll("[data-assess]").forEach((b) => (b.onclick = () => {
@@ -492,49 +531,6 @@ async function renderDoctorPatients(root, ctx, my) {
   }));
   scope.querySelectorAll("[data-upload]").forEach((b) => (b.onclick = () => uploadModal(b.dataset.upload, b.dataset.pid, ctx)));
   scope.querySelectorAll("[data-detail]").forEach((b) => (b.onclick = () => patientDetailModal(b.dataset.detail, b.dataset.pid, ctx)));
-}
-
-// DOCTOR: one linked patient's record: what they sent, what the doctor sent, and their analyses
-const KIND = { doctor: "Sent by you", patient: "From patient" };
-async function patientDetailModal(patientId, publicId, ctx) {
-  const d = openModal(`<span class="role-tag doctor">Doctor</span><h3 class="card-h">Patient ${escText(publicId)}</h3>
-    <div id="pd-body"><div class="muted small">Loading…</div></div>`);
-  const body = d.querySelector("#pd-body");
-  let rec;
-  try { rec = await S.patientRecordFor(patientId); }
-  catch (e) { body.innerHTML = `<p class="err">${escText(e.message)}</p>`; return; }
-  const updates = rec.reports.filter((r) => r.uploaded_role === "patient");
-  const sent = rec.reports.filter((r) => r.uploaded_role === "doctor");
-  const unseen = updates.filter((r) => !r.seen_by_doctor).length;
-  const row = (r) => `<div class="hist-row" style="grid-template-columns:auto 1fr auto">
-      <span class="small muted">${fmt(r.created_at)}</span>
-      <span class="small"><b>${escText(r.title || r.file_name || "File")}</b> · ${escText(r.report_type || "other")}
-        ${r.note ? `<div class="muted">${escText(r.note)}</div>` : ""}
-        ${r.url ? `<a href="${escText(r.url)}" target="_blank" rel="noopener">Open file</a>` : `<span class="muted">file unavailable</span>`}</span>
-      <span class="small ${r.uploaded_role === "patient" ? (r.seen_by_doctor ? "ok" : "err") : "muted"}">${KIND[r.uploaded_role] || ""}${r.uploaded_role === "patient" ? (r.seen_by_doctor ? " · seen" : " · new") : ""}</span></div>`;
-  body.innerHTML = `
-    <h4 class="small" style="margin:14px 0 6px">Updates from the patient (${updates.length})</h4>
-    ${updates.length ? `<div class="hist">${updates.map(row).join("")}</div>` : `<p class="muted small">The patient has not sent anything yet.</p>`}
-    <div class="row-btns" style="margin-top:8px">
-      ${unseen ? `<button class="btn btn-primary" id="pd-seen">Mark ${unseen} as seen</button>` : ""}
-      <button class="btn" id="pd-upload">Upload report</button>
-      <button class="btn" id="pd-analyse">Analyse</button>
-    </div>
-    <h4 class="small" style="margin:16px 0 6px">Reports you sent (${sent.length})</h4>
-    ${sent.length ? `<div class="hist">${sent.map(row).join("")}</div>` : `<p class="muted small">No reports sent yet.</p>`}
-    <h4 class="small" style="margin:16px 0 6px">Analyses (${rec.analyses.length})</h4>
-    ${rec.analyses.length ? `<div class="hist">${rec.analyses.map((a) => `<div class="hist-row">
-      <span class="small muted">${fmt(a.exam_date)}</span><span class="stg-pill" style="background:#64748B">${escText(a.final_stage || a.ai_stage || "–")}</span>
-      <span class="small muted">${escText(a.assessment_code || "")}</span></div>`).join("")}</div>` : `<p class="muted small">No analysis saved for this patient yet.</p>`}`;
-  const seen = d.querySelector("#pd-seen");
-  if (seen) seen.onclick = async () => {
-    try { await S.markUpdatesSeen(patientId); closeModal(); toastPass("Updates marked as seen"); ctx.go("home"); }
-    catch (e) { toastPass(e.message); }
-  };
-  d.querySelector("#pd-upload").onclick = () => { closeModal(); uploadModal(patientId, publicId, ctx); };
-  d.querySelector("#pd-analyse").onclick = () => {
-    closeModal(); sessionStorage.setItem("assessPatient", JSON.stringify({ patient_id: patientId, public_id: publicId, email: "" })); ctx.go("assess");
-  };
 }
 
 function uploadModal(patientId, publicId, ctx) {

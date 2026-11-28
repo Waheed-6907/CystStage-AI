@@ -472,9 +472,11 @@ mark{background:#FFF1B8;padding:1px 3px;border-radius:4px;box-shadow:inset 0 -2p
 .dash-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
 @media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
 .dash .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
-.tri{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
-.tri th,.tri td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.tri th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.dtable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.dtable th,.dtable td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dtable th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:#F8FAFC;position:sticky;top:0}
+.dtable tbody tr{transition:background .18s,transform .18s}
+.dtable tbody tr:hover{background:#F0FDFA}
 .pri{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
 .pri-1{background:#B91C1C}.pri-2{background:#D97706}.pri-3{background:#0F766E}.pri-4{background:#64748B}
 .stg-pill{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:12px;color:#fff}
@@ -498,8 +500,9 @@ mark{background:#FFF1B8;padding:1px 3px;border-radius:4px;box-shadow:inset 0 -2p
 .file img{width:100%;height:120px;object-fit:cover;border-radius:8px}
 .ask li{margin:6px 0}
 
-.tri td,.tri th{white-space:nowrap}
-.tri td:first-child{white-space:normal}
+.dtable td,.dtable th{white-space:nowrap}
+.dtable td:first-child{white-space:normal}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
 
 /* ---------- care team, contact card and street map ---------- */
 .care-grid{grid-template-columns:1fr 1fr}
@@ -629,3 +632,36 @@ body[data-role="doctor"] .patient-only{display:none !important}
 .ph-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .ph-grid>div{background:var(--soft,#F8FAFC);border-radius:12px;padding:10px 12px}
 .concern{margin:4px 0;padding:6px 10px;border-left:3px solid #D97706;background:#FFFBEB;border-radius:8px;font-style:italic}
+
+/* ---------- doctor home: aligned sections and motion ---------- */
+.dash.doctor{gap:18px}
+.dash.doctor .dash-head{padding:6px 2px 0}
+.dash-head .eyebrow{letter-spacing:.08em}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,23,42,.1)}
+.kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#0F766E,#38BDF8);opacity:.8}
+.kpi.alert::after{background:#F59E0B}.kpi.danger::after{background:#DC2626}
+.kpi-ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#F1F5F9;font-size:17px;margin-bottom:8px}
+.kpi-v{font-variant-numeric:tabular-nums}
+.dash-grid{align-items:start}
+.dash .card{transition:box-shadow .25s,transform .25s}
+.dash .card:hover{box-shadow:0 16px 36px rgba(15,23,42,.1)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.mix-row{grid-template-columns:72px 1fr 44px;margin:12px 0}
+.mix-bar{background:#E7EDF3}
+.mix-bar i{width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.mix-n{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#scroll-progress{position:fixed;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#0F766E,#38BDF8);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
+/* reveal on scroll: cards rise and fade in, delayed per item */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.row-in{opacity:0;transform:translateX(-14px);transition:opacity .5s var(--ease),transform .5s var(--ease),background .18s;transition-delay:var(--d,0s)}
+.row-in.in{opacity:1;transform:none}
+.dash.doctor .kpi.rv.in:hover{transform:translateY(-3px)}
+@media (prefers-reduced-motion: reduce){
+  .rv,.row-in,.mix-bar i,.kpi{transition:none !important;opacity:1 !important;transform:none !important}
+}
+@media (max-width:900px){.dash-grid{grid-template-columns:1fr}.dash-head{align-items:flex-start}}
+/* 3D Stages: labels can be switched off */
+#ex-3d.no-labels .anat-labels,#ex-3d.no-labels .anat-tag{display:none}

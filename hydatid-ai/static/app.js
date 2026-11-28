@@ -656,15 +656,21 @@ async function downloadPdf() {
 
 /* ============================ 3D EXPLORER ============================ */
 let exIdx = 0, exTimer = null;
+// the 3D Stages page uses the anatomical model: NIH liver and lungs, real lighting and shadows, and a cyst per stage
+const EX_SEGMENT = "VII";
+function exSet(stage, sizeCm) {
+  viewers.ex.set({ organ: "liver", stage, size: sizeCm, segment: EX_SEGMENT, depth: "central" });
+}
 function initExplorer() {
-  viewers.ex = createCystViewer($("#ex-3d"), { distance: 4.2, xray: true });
-  $("#ex-xray").onchange = (e) => viewers.ex.setXray(e.target.checked);
+  viewers.ex = createAnatomyViewer($("#ex-3d"), { distance: 4.4 });
+  $("#ex-xray").closest(".toggle").hidden = true;
+  $("#ex-xray").onchange = null;
   $("#ex-dots").innerHTML = META.stages.map((s, i) => { const [c, so] = PHASE_STYLE[s]; return `<div class="st" data-i="${i}" style="--col:${c};--soft:${so};padding:6px 2px;font-size:12.5px">${s}</div>`; }).join("");
   $$("#ex-dots .st").forEach((d) => (d.onclick = () => exGo(+d.dataset.i)));
   $("#ex-prev").onclick = () => exGo((exIdx + META.stages.length - 1) % META.stages.length);
   $("#ex-next").onclick = () => exGo((exIdx + 1) % META.stages.length);
-  $("#ex-size").oninput = (e) => { $("#ex-size-v").textContent = e.target.value + " cm"; viewers.ex.setSize(+e.target.value); };
-  $("#ex-notes").onchange = (e) => viewers.ex.setNotes(e.target.checked);
+  $("#ex-size").oninput = (e) => { $("#ex-size-v").textContent = e.target.value + " cm"; exSet(META.stages[exIdx], +e.target.value); };
+  $("#ex-notes").onchange = (e) => $("#ex-3d").classList.toggle("no-labels", !e.target.checked);
   $("#ex-play").onchange = (e) => { clearInterval(exTimer); if (e.target.checked) exTimer = setInterval(() => current === "explore" && exGo((exIdx + 1) % META.stages.length), 4500); };
   document.addEventListener("keydown", (e) => { if (current !== "explore") return; if (e.key === "ArrowRight") $("#ex-next").click(); if (e.key === "ArrowLeft") $("#ex-prev").click(); });
   exGo(exIdx, true);
@@ -673,7 +679,7 @@ function exGo(i, first) {
   if (!viewers.ex) { exIdx = i; return; }
   const back = i < exIdx; exIdx = i;
   const s = META.stages[i], info = META.stage_info[s], [col, soft] = PHASE_STYLE[s];
-  viewers.ex.setStage(s, +$("#ex-size").value);
+  exSet(s, +$("#ex-size").value);
   $("#ex-badge").textContent = `${s} · ${SHORT_PHASE[s]}`; $("#ex-badge").style.color = HEX[s];
   $("#ex-phase").textContent = info.phase; $("#ex-phase").style.color = col; $("#ex-phase").style.background = soft; $("#ex-phase").style.borderColor = "transparent";
   $("#ex-title").textContent = s; $("#ex-title").style.color = HEX[s];
