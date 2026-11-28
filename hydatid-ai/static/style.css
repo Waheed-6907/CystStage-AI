@@ -738,3 +738,14 @@ body[data-role="doctor"] .patient-only{display:none !important}
 #life p.small.muted{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){#life::before,#life::after,.life-rail i::after,.life-now::before,.life-feats li::after,.life-now b,.life-ticks button.on{animation:none !important}}
 #life .eyebrow{background:rgba(34,211,238,.12);border:1px solid rgba(103,232,249,.45);padding:3px 10px;border-radius:99px}
+
+/* ---------- digital twin: sonographic view ---------- */
+#twin-3d{background:radial-gradient(120% 90% at 50% 0%,#0b2a3c,#04101c 70%)}
+#twin-3d canvas{position:absolute;inset:0}
+.sono-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sono-scan{position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,rgba(103,232,249,.9),transparent);box-shadow:0 0 14px rgba(34,211,238,.9);animation:sonoScan 3.6s linear infinite}
+@keyframes sonoScan{0%{top:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
+.sono-chips{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:85%}
+.sono-chips span{font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.03em;color:#cffafe;padding:7px 10px;border-radius:8px;background:rgba(6,16,31,.7);border:1px solid rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.25);animation:sonoChip .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sonoChip{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sono-scan,.sono-chips span{animation:none}}

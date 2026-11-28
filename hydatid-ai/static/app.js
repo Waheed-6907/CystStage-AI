@@ -1,4 +1,5 @@
 import { createCystViewer } from "/static/cyst3d.js";
+import { createSonoViewer } from "/static/sono3d.js";
 import { createGraph } from "/static/graph3d.js";
 import { createBodyViewer } from "/static/xray.js";
 import { createAnatomyViewer, LOBE_NAME, SEG_NAME } from "/static/anatomy3d.js";
@@ -750,7 +751,7 @@ function exGo(i, first) {
 /* ============================ DIGITAL TWIN ============================ */
 let TWIN_PICK = null, TWIN = null;
 async function initTwin() {
-  viewers.twin = createCystViewer($("#twin-3d"), { distance: 4.4, xray: true });
+  viewers.twin = createSonoViewer($("#twin-3d"), { distance: 3.4 });
   $("#twin-patient").onchange = (e) => openPatient(e.target.value);
   loadPatients();
 }
