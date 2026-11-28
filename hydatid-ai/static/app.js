@@ -1002,7 +1002,7 @@ function applyRole() {
 
 /* ============================ MY REPORTS (patient) ============================ */
 let REPORTS = [];
-function initReports() { viewers.rep = createCystViewer($("#rep-3d"), { distance: 4.2, xray: true }); loadReports(); }
+function initReports() { viewers.rep = createRealBody($("#rep-3d"), { distance: 3.6, stage: "CE1", size: 5 }); loadReports(); }
 async function loadReports() {
   if (!S.store.configured) { $("#rep-empty").hidden = false; return; }
   try { REPORTS = await S.myReports(); } catch (e) { return toast(e.message); }
