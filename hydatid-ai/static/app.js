@@ -699,12 +699,30 @@ async function loadPatients() {
   let list = await getJSON("/api/patients");
   if (S.store.configured) { try { const sbl = await S.listPatients(); list = [...sbl, ...list.filter((p) => p.id.startsWith("DEMO"))]; } catch (e) { toast(e.message); } }
   const pick = TWIN_PICK && list.some((p) => p.id === TWIN_PICK) ? TWIN_PICK : (TWIN && TWIN.id) || list[0]?.id;
-  $("#twin-patient").innerHTML = list.map((p) => `<option value="${esc(p.id)}" ${p.id === pick ? "selected" : ""}>${esc(p.id)} · ${esc(p.name)} (${p.exams} exams)</option>`).join("");
+  $("#twin-patient").innerHTML = list.map((p) => {
+    const who = p.public_id ? `${p.public_id} · ${p.name}` : (p.name && p.name !== p.id ? `${p.id} · ${p.name}` : p.id);
+    return `<option value="${esc(p.id)}" ${p.id === pick ? "selected" : ""}>${esc(who)} (${p.exams} exam${p.exams === 1 ? "" : "s"})</option>`;
+  }).join("");
   if (pick) openPatient(pick);
 }
 async function openPatient(id) {
   TWIN = S.store.configured && !id.startsWith("DEMO") ? await S.getPatient(id) : await getJSON("/api/patients/" + encodeURIComponent(id));
   const ex = TWIN.exams;
+  if (!ex.length) {
+    // registered patient with no analysis yet: show who they are and what they sent, no cyst to draw
+    $("#twin-who").innerHTML = `<div class="ph-top"><div><span class="eyebrow">Patient</span>
+      <h2 class="ph-name">${esc(TWIN.info?.name || TWIN.id)}</h2>
+      <div class="small muted">${TWIN.info?.public_id ? `ID <b>${esc(TWIN.info.public_id)}</b> · ` : ""}${TWIN.info?.email ? esc(TWIN.info.email) : "no email"}</div></div>
+      <div class="ph-stage"><span class="small muted">Cyst stage</span><b>–</b><span class="small">No analysis saved yet</span></div></div>
+      <p class="small muted" style="margin:10px 0 0">Run an analysis for this patient from My patients (Analyse). Their reports and updates are below.</p>`;
+    $("#twin-who").hidden = false;
+    $("#timeline").innerHTML = ""; $("#chart").innerHTML = ""; $("#changes").innerHTML = ""; $("#verdict").hidden = true;
+    $("#twin-badge").textContent = "–"; $("#twin-sel").textContent = "no analysis yet";
+    renderPatientFiles();
+    return;
+  }
+  renderPatientHead(ex);
+  renderPatientFiles();
   $("#timeline").innerHTML = ex.map((e, i) => `<div class="card tl-card" data-i="${i}" style="border-top:4px solid ${HEX[e.final_stage]}">
       <div class="date">${esc(e.date)} · Exam ${i + 1}</div><div class="stg" style="color:${HEX[e.final_stage]}">${e.final_stage}</div>
       <div class="small muted">${SHORT_PHASE[e.final_stage]} · ${e.case.size_cm ? e.case.size_cm + " cm" : "size n/a"}</div>
@@ -715,6 +733,64 @@ async function openPatient(id) {
   renderVerdict(ex);
   $("#twin-illus").innerHTML = ex.some((e) => e.source === "illustrative") ? `<span class="illus">Illustrative demo data, not a validated natural progression sequence.</span>` : "";
   pickExam(ex.length - 1);
+}
+// the patient's reports, updates and concerns (patient notes), both directions, with file links
+async function renderPatientFiles() {
+  const el = $("#twin-files"); if (!el) return;
+  const pid = TWIN.info && TWIN.info.patient_id;
+  el.hidden = !pid; if (!pid) { el.innerHTML = ""; return; }
+  el.innerHTML = `<h2 class="card-title"><span class="ico">📂</span>Reports, updates and concerns</h2><div class="muted small">Loading…</div>`;
+  let rec;
+  try { rec = await S.patientRecordFor(pid); }
+  catch (e) { el.innerHTML = `<h2 class="card-title">Reports, updates and concerns</h2><p class="err">${esc(e.message)}</p>`; return; }
+  const from = rec.reports.filter((r) => r.uploaded_role === "patient");
+  const to = rec.reports.filter((r) => r.uploaded_role === "doctor");
+  const row = (r) => `<div class="hist-row" style="grid-template-columns:auto 1fr auto">
+      <span class="small muted">${esc(String(r.created_at || "").slice(0, 10))}</span>
+      <span class="small"><b>${esc(r.title || r.file_name || "File")}</b> · ${esc(r.report_type || "other")}
+        ${r.note ? `<div class="concern">“${esc(r.note)}”</div>` : ""}
+        ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open file</a>` : `<span class="muted">file unavailable</span>`}</span>
+      <span class="small ${r.uploaded_role === "patient" ? (r.seen_by_doctor ? "ok" : "err") : "muted"}">${r.uploaded_role === "patient" ? (r.seen_by_doctor ? "from patient · seen" : "from patient · new") : "sent by you"}</span></div>`;
+  el.innerHTML = `
+    <h2 class="card-title"><span class="ico">📂</span>Reports, updates and concerns <span class="muted small">${rec.reports.length} file${rec.reports.length === 1 ? "" : "s"}</span></h2>
+    <h4 class="small" style="margin:10px 0 6px">From the patient: updates and concerns (${from.length})</h4>
+    ${from.length ? `<div class="hist">${from.map(row).join("")}</div>` : `<p class="muted small">The patient has not sent anything.</p>`}
+    <h4 class="small" style="margin:14px 0 6px">Sent to the patient by you (${to.length})</h4>
+    ${to.length ? `<div class="hist">${to.map(row).join("")}</div>` : `<p class="muted small">No reports sent yet.</p>`}
+    <h4 class="small" style="margin:14px 0 6px">Analyses saved for this patient (${rec.analyses.length})</h4>
+    ${rec.analyses.length ? `<div class="hist">${rec.analyses.map((a) => `<div class="hist-row">
+      <span class="small muted">${esc(a.exam_date || "")}</span><span class="stg-pill" style="background:#64748B">${esc(a.final_stage || a.ai_stage || "–")}</span>
+      <span class="small muted">${esc(a.assessment_code || "")}</span></div>`).join("")}</div>` : `<p class="muted small">No analysis saved for this patient yet.</p>`}`;
+}
+
+// who the patient is, and what their current cyst is (name, IDs, stage, type, size, last exam)
+function renderPatientHead(ex) {
+  const el = $("#twin-who"); if (!el) return;
+  const info = TWIN.info || {}, last = ex[ex.length - 1], st = last.final_stage;
+  const si = (META && META.stage_info && META.stage_info[st]) || {};
+  const first = ex[0];
+  const wasStage = ex.length > 1 ? ex[ex.length - 2].final_stage : null;
+  el.innerHTML = `
+    <div class="ph-top">
+      <div>
+        <span class="eyebrow">Patient</span>
+        <h2 class="ph-name">${esc(info.name || info.code || TWIN.id)}</h2>
+        <div class="small muted">${info.public_id ? `ID <b>${esc(info.public_id)}</b> · ` : ""}assessment code ${esc(info.code || TWIN.id)}${info.email ? ` · ${esc(info.email)}` : ""}</div>
+      </div>
+      <div class="ph-stage" style="border-color:${HEX[st]}">
+        <span class="small muted">Current cyst stage</span>
+        <b style="color:${HEX[st]}">${esc(st)}</b>
+        <span class="small">${esc(si.name || SHORT_PHASE[st] || "")}</span>
+      </div>
+    </div>
+    <div class="ph-grid">
+      <div><span class="small muted">Type / phase</span><div>${esc(SHORT_PHASE[st] || "–")}</div></div>
+      <div><span class="small muted">Latest size</span><div>${last.case && last.case.size_cm ? esc(last.case.size_cm) + " cm" : "not recorded"}</div></div>
+      <div><span class="small muted">Last exam</span><div>${esc(last.date || "–")}</div></div>
+      <div><span class="small muted">First exam</span><div>${esc(first.date || "–")} · ${ex.length} exam${ex.length === 1 ? "" : "s"}</div></div>
+      <div><span class="small muted">Change since last exam</span><div>${wasStage && wasStage !== st ? `${esc(wasStage)} → ${esc(st)}` : "no stage change"}</div></div>
+    </div>
+    ${si.plain ? `<p class="small" style="margin:10px 0 0">${esc(si.plain)}</p>` : ""}`;
 }
 function pickExam(i) {
   const e = TWIN.exams[i];

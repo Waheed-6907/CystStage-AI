@@ -126,18 +126,46 @@ export async function updateAssessment(code, fields) {
   if (error) throw error;
 }
 
+// every patient a clinician can see (needs supabase/doctor_overview.sql); falls back to linked patients only
+async function overview() {
+  const { data, error } = await store.sb.rpc("doctor_patient_overview");
+  if (!error) return data || [];
+  return (await myPatients()).map((p) => ({ patient_id: p.patient_id, public_id: p.public_id, full_name: p.full_name,
+    email: p.email, patient_code: null, final_stage: null, exams: p.analyses, unseen_updates: p.new_updates }));
+}
 export async function listPatients() {
-  const { data, error } = await store.sb.from("assessments").select("patient_code, final_stage, exam_date, created_at").order("exam_date");
+  const [{ data, error }, all] = await Promise.all([
+    store.sb.from("assessments").select("patient_code, patient_id, final_stage, exam_date, created_at").order("exam_date"),
+    overview(),
+  ]);
   if (error) throw error;
+  const byPid = Object.fromEntries(all.map((p) => [p.patient_id, p]));
   const by = {};
   data.forEach((r) => { (by[r.patient_code] = by[r.patient_code] || []).push(r); });
-  return Object.entries(by).map(([id, rows]) => ({ id, name: id, exams: rows.length, last_stage: rows[rows.length - 1].final_stage }));
+  const rows = Object.entries(by).map(([id, rs]) => {
+    const last = rs[rs.length - 1], p = byPid[last.patient_id] || null;
+    return { id, name: p?.full_name || p?.email || id, public_id: p?.public_id || null, patient_id: last.patient_id || null,
+      exams: rs.length, last_stage: last.final_stage };
+  });
+  // patients with no saved analysis yet are listed too, so no one is hidden
+  const listed = new Set(rows.map((r) => r.patient_id));
+  all.filter((p) => !listed.has(p.patient_id)).forEach((p) => rows.push({ id: p.public_id, name: p.full_name || p.email || p.public_id,
+    public_id: p.public_id, patient_id: p.patient_id, exams: 0, last_stage: null }));
+  return rows;
 }
 
 export async function getPatient(code) {
-  const { data, error } = await store.sb.from("assessments").select("*").eq("patient_code", code).order("exam_date").order("created_at");
+  const [{ data, error }, all] = await Promise.all([
+    store.sb.from("assessments").select("*").eq("patient_code", code).order("exam_date").order("created_at"),
+    overview(),
+  ]);
   if (error) throw error;
-  return toTwin(code, data);
+  const latest = data[data.length - 1];
+  const p = all.find((x) => (latest && x.patient_id === latest.patient_id) || x.public_id === code) || null;
+  const twin = toTwin(code, data);
+  twin.info = { code, name: p?.full_name || null, public_id: p?.public_id || null, email: p?.email || null,
+    patient_id: latest?.patient_id || p?.patient_id || null };
+  return twin;
 }
 
 export async function myReports() {
@@ -277,18 +305,25 @@ export async function patientReports() {
   return Promise.all((data || []).map(async (r) => ({
     ...r, url: (await store.sb.storage.from("patient-reports").createSignedUrl(r.storage_path, 600)).data?.signedUrl || null })));
 }
-// DOCTOR: everything about one linked patient: their updates and reports (both directions), with short-lived links
+// DOCTOR: everything about one patient: every report and update (both directions) and every analysis, with file links
 export async function patientRecordFor(patientId) {
-  const [r, a] = await Promise.all([
-    store.sb.from("patient_reports").select("*").eq("patient_id", patientId).order("created_at", { ascending: false }),
-    store.sb.from("assessments").select("id,assessment_code,exam_date,ai_stage,final_stage,created_at").eq("patient_id", patientId)
-      .order("exam_date", { ascending: false }),
-  ]);
-  if (r.error) throw r.error;
-  if (a.error) throw a.error;
-  const reports = await Promise.all((r.data || []).map(async (x) => ({
+  const { data: rec, error: rpcErr } = await store.sb.rpc("doctor_patient_record", { p_patient: patientId });
+  let reports, analyses;
+  if (!rpcErr && rec) { reports = rec.reports || []; analyses = rec.analyses || []; }
+  else {
+    // fallback until doctor_overview.sql is run: linked patients only
+    const [r, a] = await Promise.all([
+      store.sb.from("patient_reports").select("*").eq("patient_id", patientId).order("created_at", { ascending: false }),
+      store.sb.from("assessments").select("id,assessment_code,patient_code,exam_date,ai_stage,final_stage,created_at,findings")
+        .eq("patient_id", patientId).order("exam_date", { ascending: false }),
+    ]);
+    if (r.error) throw r.error;
+    if (a.error) throw a.error;
+    reports = r.data || []; analyses = a.data || [];
+  }
+  const signed = await Promise.all(reports.map(async (x) => ({
     ...x, url: (await store.sb.storage.from("patient-reports").createSignedUrl(x.storage_path, 600)).data?.signedUrl || null })));
-  return { reports, analyses: a.data || [] };
+  return { reports: signed, analyses };
 }
 // upload a report file. role "doctor" sends it to the patient; role "patient" sends an update to their doctor.
 export async function uploadReport({ role, patientId, doctorId, file, reportType, title, note }) {

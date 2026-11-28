@@ -619,3 +619,13 @@ body[data-role="doctor"] .patient-only{display:none !important}
 .form-stack{display:grid;gap:10px}
 .form-stack textarea,.form-stack select,.form-stack input{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 .form-stack textarea{resize:vertical}
+
+/* digital twin: who the patient is and their current cyst */
+.patient-head{margin-bottom:14px}
+.ph-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.ph-name{margin:4px 0 2px;font-size:22px}
+.ph-stage{border:2px solid;border-radius:14px;padding:10px 16px;display:grid;gap:2px;min-width:180px}
+.ph-stage b{font-size:28px;line-height:1}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.ph-grid>div{background:var(--soft,#F8FAFC);border-radius:12px;padding:10px 12px}
+.concern{margin:4px 0;padding:6px 10px;border-left:3px solid #D97706;background:#FFFBEB;border-radius:8px;font-style:italic}
