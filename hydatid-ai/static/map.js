@@ -3,7 +3,7 @@
 // OpenStreetMap's standard street tiles: real roads, rivers, parks and place names, no API key needed
 const TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIB = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-const KIND_COL = { emergency: "#B91C1C", hepatobiliary_surgery: "#0F766E", interventional_radiology: "#7C3AED", ct_mri: "#2563EB", medicine: "#0891B2", ultrasound: "#64748B" };
+const KIND_COL = { emergency: "#B91C1C", hepatobiliary_surgery: "#1D5F7A", interventional_radiology: "#7C3AED", ct_mri: "#2563EB", medicine: "#0891B2", ultrasound: "#64748B" };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function pinColour(h) {
@@ -56,7 +56,7 @@ export function mountMap(el, { user, hospitals, onSelect }) {
   function select(id) {
     if (route) { route.remove(); route = null; }
     const p = pins[id]; if (!p) return;
-    route = L.polyline([[user.lat, user.lng], [p.h.lat, p.h.lng]], { color: "#0F766E", weight: 5, opacity: 0.85, dashArray: "1 9", lineCap: "round" }).addTo(map);
+    route = L.polyline([[user.lat, user.lng], [p.h.lat, p.h.lng]], { color: "#1D5F7A", weight: 5, opacity: 0.85, dashArray: "1 9", lineCap: "round" }).addTo(map);
     p.marker.openPopup();
     map.fitBounds([[user.lat, user.lng], [p.h.lat, p.h.lng]], { padding: [60, 60], maxZoom: 15 });
   }
