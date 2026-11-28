@@ -310,7 +310,7 @@ export function createAnatomyViewer(el, opts = {}) {
   // cinematic camera: an eased dolly to a framing (whole body, organ or cyst), with the look-at point gliding too
   let flight = null, tourTimers = [];
   const LIVER_AT = new THREE.Vector3(-0.12, 0.03, 0);
-  const FRAMES = { body: () => ({ d: 6.4, at: new THREE.Vector3(0, 0.05, 0) }), organ: () => ({ d: 2.6, at: (bodyReady && bodyLiverC ? bodyLiverC : LIVER_AT).clone() }), cyst: () => ({ d: 1.15, at: target.clone() }) };
+  const FRAMES = { body: () => ({ d: 3.6, at: new THREE.Vector3(0, 0.62, 0) }), organ: () => ({ d: 2.6, at: (bodyReady && bodyLiverC ? bodyLiverC : LIVER_AT).clone() }), cyst: () => ({ d: 1.15, at: target.clone() }) };
   function fly(dist, lookAt, ms = 1600) {
     const dir = camera.position.clone().sub(controls.target).normalize();
     flight = { t0: performance.now(), ms, d0: camera.position.distanceTo(controls.target), d1: dist, from: controls.target.clone(), to: lookAt.clone(), dir };
@@ -503,7 +503,7 @@ export function createAnatomyViewer(el, opts = {}) {
   const radiusFor = (cm) => Math.min(0.36, Math.max(0.08, (cm || 5) * 0.05));
 
   // whole body: placed so the liver and lungs sit where they are in a real body
-  let bodyRoot = null, bodyReady = false, bodyLiverC = null, bodyLungC = null;
+  let bodyRoot = null, bodyReady = false, bodyLiverC = null, bodyLungC = null, bodyCut = null;
   if (opts.body) loadBodyShared((gltf) => {
     bodyRoot = gltf.scene.clone(true);
     bodyRoot.traverse((o) => {
@@ -521,6 +521,13 @@ export function createAnatomyViewer(el, opts = {}) {
     const liverNode = bodyRoot.getObjectByName("VH_M_liver"), lungNode = bodyRoot.getObjectByName("VH_M_lungs");
     if (liverNode) bodyLiverC = new THREE.Box3().setFromObject(liverNode).getCenter(new THREE.Vector3());
     if (lungNode) bodyLungC = new THREE.Box3().setFromObject(lungNode).getCenter(new THREE.Vector3());
+    // crop: keep the head down to the stomach, remove everything below a plane under the liver
+    if (bodyLiverC) {
+      const cutY = bodyLiverC.y - 0.42;
+      const cropPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -cutY);
+      bodyRoot.traverse((o) => { if (o.isMesh && o.visible && o.material) { o.material.clippingPlanes = [cropPlane]; o.material.clipShadows = true; o.material.needsUpdate = true; } });
+      bodyCut = cutY;
+    }
     bodyRoot.visible = false; scene.add(bodyRoot); bodyReady = !!bodyLiverC;
     if (lastArgs) set(lastArgs);
   });
