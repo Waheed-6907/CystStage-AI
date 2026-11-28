@@ -838,3 +838,33 @@ body[data-role="doctor"] .patient-only{display:none !important}
 .zoom-ctl button:hover{background:rgba(103,232,249,.16);transform:translateY(-1px)}
 .zoom-ctl button.on{background:rgba(103,232,249,.28);box-shadow:0 0 14px rgba(103,232,249,.45);color:#fff}
 .zoom-ctl button.tour{background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff}
+
+/* ---------- motion across every screen: lists, files, modals, tabs and headings slide in ---------- */
+.view.on .hist-row,.view.on .file,.view.on .team-row,.view.on .hrow,.view.on .ref-item,.view.on .tx,.view.on .jstep,.view.on .tl-card,.view.on .ask li,.view.on .tri tbody tr,.view.on .dtable tbody tr,.view.on .feature-block .team-row{animation:listIn .5s cubic-bezier(.2,.8,.2,1) both}
+.view.on .hist-row:nth-child(2),.view.on .file:nth-child(2),.view.on .team-row:nth-child(2),.view.on .hrow:nth-child(2),.view.on .ref-item:nth-child(2),.view.on .tx:nth-child(2),.view.on .ask li:nth-child(2),.view.on .dtable tbody tr:nth-child(2){animation-delay:.05s}
+.view.on .hist-row:nth-child(3),.view.on .file:nth-child(3),.view.on .hrow:nth-child(3),.view.on .ref-item:nth-child(3),.view.on .tx:nth-child(3),.view.on .ask li:nth-child(3),.view.on .dtable tbody tr:nth-child(3){animation-delay:.1s}
+.view.on .hist-row:nth-child(4),.view.on .file:nth-child(4),.view.on .hrow:nth-child(4),.view.on .ref-item:nth-child(4),.view.on .dtable tbody tr:nth-child(4){animation-delay:.15s}
+.view.on .hist-row:nth-child(n+5),.view.on .file:nth-child(n+5),.view.on .dtable tbody tr:nth-child(n+5){animation-delay:.2s}
+@keyframes listIn{from{opacity:0;transform:translate3d(-18px,0,0)}to{opacity:1;transform:none}}
+/* hover feedback on rows and list items */
+.hist-row,.file,.team-row,.hrow,.ref-item{transition:transform .2s,background .2s,box-shadow .2s}
+.hist-row:hover,.file:hover,.team-row:hover,.hrow:hover,.ref-item:hover{transform:translateX(4px);box-shadow:0 6px 16px rgba(15,23,42,.08)}
+/* modals slide up from below and settle */
+.modal{animation:modalUp .45s cubic-bezier(.2,.9,.25,1.1) both}
+.modal-wrap{animation:fadeIn .25s ease both}
+@keyframes modalUp{from{opacity:0;transform:translate3d(0,40px,0) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+/* headings and hero text slide in from the left */
+.view.on h2,.view.on .eyebrow,.view.on .dash-head h2{animation:headIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes headIn{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:none}}
+.hero h1,.hero-home h1{animation:headIn .8s cubic-bezier(.2,.8,.2,1) both}
+.hero p,.hero-home p{animation:headIn .8s .12s cubic-bezier(.2,.8,.2,1) both}
+/* segmented tabs and chips: a small slide and bounce on change */
+.seg-btn,.chip,.st{transition:transform .2s,background .25s,color .25s,box-shadow .25s}
+.seg-btn:active,.chip:active,.st:active{transform:scale(.96)}
+.st.on{animation:stPop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+/* the toast slides in from the right */
+.toast{animation:toastIn .45s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes toastIn{from{opacity:0;transform:translate3d(60px,0,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on .hist-row,.view.on .file,.view.on .team-row,.view.on .hrow,.view.on .ref-item,.view.on .tx,.view.on .jstep,.view.on .tl-card,.view.on .ask li,.view.on .dtable tbody tr,.modal,.modal-wrap,.view.on h2,.view.on .eyebrow,.hero h1,.hero p,.hero-home h1,.hero-home p,.st.on,.toast{animation:none !important}}
