@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(max-width:900px){.topbar{flex-wrap:wrap}.nav{order:3;width:100%}}
 
 /* ---------- views + sliding transitions ---------- */
-.views{position:relative;max-width:1460px;margin:0 auto;padding:22px 26px 10px;min-height:calc(100vh - 140px)}
+.views{position:relative;max-width:1320px;margin:0 auto;padding:24px 28px 28px;min-height:calc(100vh - 140px)}
 .view{display:none}
 .view.on{display:block}
 .view.in-right{animation:inRight .6s var(--ease) both} .view.in-left{animation:inLeft .6s var(--ease) both}
@@ -454,7 +454,7 @@ mark{background:#FFF1B8;padding:1px 3px;border-radius:4px;box-shadow:inset 0 -2p
 .portal-choice.patient:hover{border-color:#D97706;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
 
 /* ---------- role dashboards ---------- */
-.dash-wrap{max-width:1200px}
+.dash-wrap{max-width:none}
 .dash{display:grid;gap:16px}
 .dash-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
 .dash-head h2{margin:4px 0 2px;font-size:26px}
@@ -753,3 +753,59 @@ body[data-role="doctor"] .patient-only{display:none !important}
 /* ---------- digital twin: scan slicer ---------- */
 .slice-ctl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .slice-ctl input[type=range]{width:100%;accent-color:#0F766E}
+
+/* ---------- one content width and rhythm on every screen ---------- */
+.view>*+*{margin-top:16px}
+.dash.doctor,.dash.patient{width:100%}
+.card-h{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+.card{border-radius:16px}
+.view .card,.dash .card{min-width:0}
+.dash-grid>*{min-width:0}
+.tbl-wrap{width:100%}
+/* staggered slide-in when a screen opens */
+.view.on>.card,.view.on>section,.view.on>.dash>.card,.view.on>.dash>.dash-head,.view.on>.dash>.kpis,.view.on>.dash>.dash-grid{animation:cardIn .6s cubic-bezier(.2,.8,.2,1) both}
+.view.on>*:nth-child(2),.view.on>.dash>*:nth-child(2){animation-delay:.06s}
+.view.on>*:nth-child(3),.view.on>.dash>*:nth-child(3){animation-delay:.12s}
+.view.on>*:nth-child(4),.view.on>.dash>*:nth-child(4){animation-delay:.18s}
+.view.on>*:nth-child(5),.view.on>.dash>*:nth-child(5){animation-delay:.24s}
+@keyframes cardIn{from{opacity:0;transform:translate3d(0,22px,0) scale(.985)}to{opacity:1;transform:none}}
+/* the view itself slides in from the side it came from */
+.view.in-right{animation:viewRight .55s cubic-bezier(.2,.8,.2,1) both}
+.view.in-left{animation:viewLeft .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewRight{from{opacity:0;transform:translate3d(60px,0,0)}to{opacity:1;transform:none}}
+@keyframes viewLeft{from{opacity:0;transform:translate3d(-60px,0,0)}to{opacity:1;transform:none}}
+/* hover feedback on every clickable card and button */
+.btn{transition:transform .18s,box-shadow .2s,background .2s,color .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,.1)}
+.btn:active{transform:translateY(0) scale(.98)}
+.card[data-go],.feature{transition:transform .25s,box-shadow .25s}
+.card[data-go]:hover,.feature:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(15,23,42,.12)}
+
+/* ---------- pop-up notifications ---------- */
+#notify-stack{position:fixed;top:78px;right:20px;width:min(380px,calc(100vw - 40px));display:grid;gap:10px;z-index:80;pointer-events:none}
+.nt{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px 14px 16px;border-radius:16px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 18px 40px rgba(15,23,42,.18);cursor:pointer;transform:translate3d(120%,0,0);opacity:0;transition:transform .55s cubic-bezier(.2,1.2,.3,1),opacity .35s}
+.nt.in{transform:none;opacity:1}
+.nt.out{animation:ntOut .45s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes ntOut{to{transform:translate3d(120%,0,0);opacity:0}}
+.nt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,#0F766E)}
+.nt-doctor{--accent:#0F766E}.nt-patient{--accent:#D97706}.nt-info{--accent:#2563EB}
+.nt-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--accent) 14%,#fff);animation:icoBob 1.6s ease-in-out .5s 2}
+@keyframes icoBob{0%,100%{transform:none}30%{transform:translateY(-4px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.nt-title{font-weight:700;font-size:14.5px;color:var(--ink)}
+.nt-text{font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-cta{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--accent)}
+.nt-x{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px}
+.nt-x:hover{color:var(--ink)}
+.nt-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+.nt-bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:0 50%;animation:ntTimer linear forwards}
+.nt.paused .nt-bar i{animation-play-state:paused}
+@keyframes ntTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.nt:hover{box-shadow:0 22px 48px rgba(15,23,42,.24)}
+@media (prefers-reduced-motion:reduce){.nt,.nt-ico,.view.on>*,.view.in-right,.view.in-left{animation:none !important;transition:none !important;transform:none !important;opacity:1 !important}}
+/* tidy grids: fixed columns with stacking on narrow screens */
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.dash.doctor .dtable th:last-child,.dash.doctor .dtable td:last-child{text-align:right}
+@media (max-width:1100px){.dash-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}.views{padding:16px 14px 22px}}

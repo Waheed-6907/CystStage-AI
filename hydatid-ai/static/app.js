@@ -2,6 +2,7 @@ import { createCystViewer } from "/static/cyst3d.js";
 import { createGraph } from "/static/graph3d.js";
 import { createBodyViewer } from "/static/xray.js";
 import { createAnatomyViewer, LOBE_NAME, SEG_NAME } from "/static/anatomy3d.js";
+import { startInbox } from "/static/inbox.js";
 import * as S from "/static/store.js";
 import { renderDoctor, renderPatient } from "/static/dashboard.js";
 
@@ -995,6 +996,7 @@ function applyRole() {
   $$("#view-home [data-go=assess]").forEach((b) => (b.dataset.go = patient ? "reports" : "assess"));
   setTimeout(movePill, 50);
   renderDashboard();
+  startInbox({ role: p.role, profileId: p.id, go: setView });
 }
 
 /* ============================ MY REPORTS (patient) ============================ */
