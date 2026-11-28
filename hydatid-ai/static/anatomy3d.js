@@ -535,7 +535,7 @@ export function createAnatomyViewer(el, opts = {}) {
   function set({ organ: o = "liver", stage: st = "CE1", size: sz = 5, segment = null, lobe = null, depth = "central" } = {}) {
     lastArgs = { organ: o, stage: st, size: sz, segment, lobe, depth };
     organ = o === "lung" ? "lung" : "liver";
-    stage = st; size = sz || 5; cystR = bodyReady ? Math.max(0.02, size * 0.0085) : radiusFor(size); // real scale in the whole body
+    stage = st; size = sz || 5; cystR = bodyReady ? Math.max(0.1, size * 0.0085) : radiusFor(size); // readable inside the whole body // real scale in the whole body
     const useBody = bodyReady;
     if (bodyRoot) bodyRoot.visible = useBody;
     if (torsoRef) torsoRef.visible = !useBody;
