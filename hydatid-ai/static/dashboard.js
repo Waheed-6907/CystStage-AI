@@ -110,6 +110,7 @@ export async function renderPatient(root, ctx) {
         </div>
         <div class="card"><h3 class="card-h">Questions you can bring to your next visit</h3><ul class="ask">${PATIENT_QUESTIONS.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </div>`;
+    await renderPatientFeatures(root, ctx, my);
     return;
   }
   const twin = S.toTwin(rows[0].patient_code, rows);

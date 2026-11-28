@@ -69,7 +69,11 @@ function setView(name, push = true) {
   if (push) history.replaceState(null, "", "#" + name);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (S.store.configured && S.store.profile && S.store.profile.role === "patient" && ["assess", "twin", "whatif"].includes(name)) return setView("reports");
-  if (name === "assess" && ASSESS_PATIENT && ASSESS_PATIENT.public_id) { $("#p-id").value = ASSESS_PATIENT.public_id; $("#p-email").value = ASSESS_PATIENT.email || ""; }
+  if (name === "assess") {
+    const ap = sessionStorage.getItem("assessPatient");                 // set by "Analyse" in My patients
+    if (ap) { sessionStorage.removeItem("assessPatient"); ASSESS_PATIENT = JSON.parse(ap); }
+    if (ASSESS_PATIENT && ASSESS_PATIENT.public_id) { $("#p-id").value = ASSESS_PATIENT.public_id; $("#p-email").value = ASSESS_PATIENT.email || ""; }
+  }
   const init = { explore: initExplorer, twin: initTwin, whatif: initWhatif, graph: initGraph, reports: initReports, records: initRecords }[name];
   if (init && !inited[name]) { inited[name] = true; requestAnimationFrame(init); }
   if (name === "twin" && inited.twin) loadPatients();
