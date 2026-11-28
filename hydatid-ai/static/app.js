@@ -400,9 +400,15 @@ async function runImageJudge() {
       <div><span class="small muted">Level</span><b style="color:${col}">${esc(phase)}</b></div>
       <div><span class="small muted">Confidence</span><b>${(r.prob * 100).toFixed(0)}%</b></div></div>`);
     // no typed report yet: the report box gets a clearly labelled draft from the image result
-    // no written report: analyse the scan on its own, using the image model's stage
-    if (!$("#report").value.trim()) { analyse(); }
+    // no typed report: the report box gets a labelled draft from the scan, and the scan is analysed on its own
     const rep = $("#report");
+    if (!rep.value.trim() || rep.dataset.auto === "1") {
+      const top2 = Object.entries(r.probs).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => k + " " + (v * 100).toFixed(0) + "%").join(", ");
+      rep.value = "[Auto-filled from the CT scan by Image AI. Not a radiologist's report.] Image judged as " + r.stage + " (" + (info.name || r.stage) + ", " + phase + ") with " + (r.prob * 100).toFixed(0) + "% confidence. Top estimates: " + top2 + ". Confirm the findings from the scan report before treating.";
+      rep.dataset.auto = "1";
+      rep.oninput = () => { rep.dataset.auto = "0"; };
+      analyse();
+    }
     $$("#img-judge .ij-sw button").forEach((b) => (b.onclick = () => {
       $$("#img-judge .ij-sw button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
       $("#preview").src = b.dataset.v === "heat" ? r.heatmap : IMAGE;
@@ -462,12 +468,15 @@ async function loadRecords() {
 
 /* ---- analyse + render ---- */
 let busy = 0;
+// the scan alone is analysed when the report box is empty or holds only the scan's own draft
+const imageOnlyNow = () => MODE === "text" && !!IMGPRED && (!$("#report").value.trim() || $("#report").dataset.auto === "1");
+
 async function analyse() {
   if (MODE === "text" && !$("#report").value.trim() && !IMGPRED) return toast("Paste a report, dictate one, or pick a sample first");
   const btn = $("#analyze"); btn.disabled = true; btn.textContent = "Analysing…";
   const my = ++busy;
   try {
-    const data = await getJSON("/api/assess", MODE === "text" && !$("#report").value.trim() ? { mode: "image", image_quality: QUALITY ? { score: QUALITY.score, issues: QUALITY.issues } : null, image_pred: { stage: IMGPRED.stage, prob: IMGPRED.prob } } : payload());
+    const data = await getJSON("/api/assess", imageOnlyNow() ? { mode: "image", image_quality: QUALITY ? { score: QUALITY.score, issues: QUALITY.issues } : null, image_pred: { stage: IMGPRED.stage, prob: IMGPRED.prob } } : payload());
     if (my !== busy) return;
     LAST = data; SAVED_CODE = null; render(data);
     persistAnalysis(data);
