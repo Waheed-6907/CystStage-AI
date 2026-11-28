@@ -2,6 +2,7 @@ import { createCystViewer } from "/static/cyst3d.js";
 import { createGraph } from "/static/graph3d.js";
 import { createBodyViewer } from "/static/xray.js";
 import { createAnatomyViewer, LOBE_NAME, SEG_NAME } from "/static/anatomy3d.js";
+import { createRealBody } from "/static/realbody.js";
 import { startInbox } from "/static/inbox.js";
 import * as S from "/static/store.js";
 import { renderDoctor, renderPatient } from "/static/dashboard.js";
@@ -136,7 +137,7 @@ function initHome() {
   $$("#features [data-go]").forEach((el) => (el.onclick = () => setView(el.dataset.go)));
 
   if (Object.keys(SCANS).length) return initScanMonitor();
-  const v = createBodyViewer($("#home-3d"), { distance: 6.2 });
+  const v = createRealBody($("#home-3d"), { distance: 6.2 });
   viewers.home = v;
   let i = 1; const order = META.stages, organs = ["liver", "liver", "lung", "liver", "other", "liver", "lung"];
   const show = () => {
@@ -191,9 +192,9 @@ function initAssess() {
   setupImage();
   setupVoice();
   buildScanWall();
-  viewers.empty = createBodyViewer($("#empty-3d"), { distance: 5.6, stage: "CE2", size: 7, organ: "liver" });
-  viewers.assess = createCystViewer($("#assess-3d"), { distance: 4.0, xray: true });
-  viewers.body = createBodyViewer($("#assess-body"), { distance: 5.4 });
+  viewers.empty = createRealBody($("#empty-3d"), { distance: 5.6, stage: "CE2", size: 7, organ: "liver" });
+  viewers.assess = createRealBody($("#assess-3d"), { distance: 2.6, stage: "CE1", size: 5 });
+  viewers.body = createRealBody($("#assess-body"), { distance: 5.2 });
   viewers.liver = createAnatomyViewer($("#liver-3d"), { onPick: pickLocation });
   wireLocation();
   $("#use-loc").onclick = useLocation;
@@ -880,7 +881,7 @@ function drawChart(ex) {
 /* ============================ WHAT-IF ============================ */
 let WI = null, WI_BASE = null, WI_PREV = null;
 function initWhatif() {
-  viewers.wi = createBodyViewer($("#wi-3d"), { distance: 5.2 });
+  viewers.wi = createRealBody($("#wi-3d"), { distance: 4.8 });
   $("#wi-stage").innerHTML = META.stages.map((s) => `<button class="chip" data-s="${s}">${s}</button>`).join("");
   $$("#wi-stage .chip").forEach((c) => (c.onclick = () => { WI.findings = { ...PRESET[c.dataset.s] }; WI.preset = c.dataset.s; runWhatif(); }));
   let t; $("#wi-size").oninput = (e) => { WI.size = +e.target.value; $("#wi-size-v").textContent = e.target.value + " cm"; viewers.wi.set({ size: WI.size }); clearTimeout(t); t = setTimeout(runWhatif, 120); };
@@ -958,7 +959,7 @@ let authViewer = null;
 // Signed out, the start page offers two doors: /doctor and /patient (sign-in lives there, see portal.js).
 function showAuth() {
   $("#auth").hidden = false;
-  if (!authViewer) authViewer = createBodyViewer($("#auth-3d"), { distance: 5.6, stage: "CE3a", size: 7, organ: "liver" });
+  if (!authViewer) authViewer = createRealBody($("#auth-3d"), { distance: 5.6, stage: "CE3a", size: 7, organ: "liver" });
 }
 function setupAuth() {
   $("#signout").onclick = async () => { await S.signOut(); location.href = "/"; };
