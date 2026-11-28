@@ -3,6 +3,7 @@
 // Patients: a plain-language journey (where the cyst is, what changed, what to ask, their files).
 import * as S from "/static/store.js";
 import { mountMap } from "/static/map.js";
+import { t, setLang, LANGS, LANG } from "/static/i18n.js";
 
 const ORDER = ["CL", "CE1", "CE2", "CE3a", "CE3b", "CE4", "CE5"];
 const PRI = { 1: ["Urgent", "pri-1"], 2: ["Review", "pri-2"], 3: ["Treat", "pri-3"], 4: ["Follow-up", "pri-4"] };
@@ -20,6 +21,17 @@ const loading = (root) => (root.innerHTML = `<div class="dash-loading muted">Loa
 // each render gets a number; a render that is no longer the latest stops, so sections are never added twice
 let SEQ = 0;
 const fail = (root, esc, e) => (root.innerHTML = `<div class="card"><p class="err">Could not load this screen: ${esc(e.message || e)}</p></div>`);
+
+// patients choose their language; the switch lives at the top of their home screen
+let PATIENT_CTX = null;
+const langSwitch = () => `<div class="lang-switch" role="group" aria-label="${t("language")}">${LANGS.map((l) =>
+  `<button type="button" data-lang="${l.code}" class="${l.code === LANG ? "on" : ""}">${l.label}</button>`).join("")}</div>`;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-lang]");
+  if (!b || !PATIENT_CTX) return;
+  setLang(b.dataset.lang);
+  PATIENT_CTX.go("home");
+});
 
 /* ============================ DOCTOR ============================ */
 export async function renderDoctor(root, ctx) {
@@ -131,6 +143,7 @@ function wireMotion(root) {
 
 /* ============================ PATIENT ============================ */
 export async function renderPatient(root, ctx) {
+  PATIENT_CTX = ctx;
   const { esc, META, HEX, SHORT_PHASE, go, profile } = ctx;
   loading(root);
   const my = ++SEQ;
@@ -141,13 +154,13 @@ export async function renderPatient(root, ctx) {
   const first = (profile.full_name || "").split(" ")[0] || "there";
   if (!rows.length) {
     root.innerHTML = `
-      <div class="dash patient">
+      <div class="dash patient">${langSwitch()}
         <div class="pt-hero card">
           <div><span class="eyebrow">Patient portal</span><h2>Hello ${esc(first)}</h2>
-          <p>There is no result to show yet. Your doctor will save your assessment here, using the email address you gave them.</p>
+          <p>${t("no_result")}</p>
           <p class="muted small">When it appears, you will see your stage in plain language, how it has changed over time, and your reports.</p></div>
         </div>
-        <div class="card"><h3 class="card-h">Questions you can bring to your next visit</h3><ul class="ask">${PATIENT_QUESTIONS.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="card"><h3 class="card-h">${t("questions")}</h3><ul class="ask">${t("questions_list").map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </div>`;
     await renderPatientFeatures(root, ctx, my);
     return;
@@ -162,12 +175,12 @@ export async function renderPatient(root, ctx) {
   const C = 2 * Math.PI * 50;
   const prevStage = exams.length > 1 ? exams[exams.length - 2].final_stage : null;
   const tx = (rows[rows.length - 1].result && rows[rows.length - 1].result.treatment) || { options: [], reason: "" };
-  const questions = [...PATIENT_QUESTIONS];
+  const questions = [...t("questions_list")];
   if (["CE1", "CE2", "CE3a", "CE3b"].includes(st)) questions.splice(1, 0, "Is medicine or a procedure the right option for my cyst's size?");
   if (["CE4", "CE5"].includes(st)) questions.splice(1, 0, "Can my cyst be left alone safely?");
 
   root.innerHTML = `
-    <div class="dash patient">
+    <div class="dash patient">${langSwitch()}
       <div class="pt-hero card">
         <div class="ring-wrap">
           <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="10"/>
@@ -176,49 +189,49 @@ export async function renderPatient(root, ctx) {
           <div class="ring-t" style="color:${HEX[st]}">${st}<small>${esc(SHORT_PHASE[st] || "")}</small></div>
         </div>
         <div>
-          <span class="eyebrow">Your latest result · ${fmt(last.date)}</span>
+          <span class="eyebrow">${t("result_sub")} · ${fmt(last.date)}</span>
           <h2 style="margin:6px 0 4px;color:${HEX[st]}">${esc(info.name || st)}</h2>
           <p style="font-size:16px;margin:6px 0">${esc(info.plain || "")}</p>
           <p class="small"><b>What it means:</b> ${esc(info.means || "")}</p>
-          ${prevStage && prevStage !== st ? `<p class="small" style="margin-top:8px"><b>Change since last scan:</b> ${esc(prevStage)} → ${esc(st)}</p>` : ""}
+          ${prevStage && prevStage !== st ? `<p class="small" style="margin-top:8px"><b>${t("change_since")}:</b> ${esc(prevStage)} → ${esc(st)}</p>` : ""}
           <p class="small muted" style="margin-top:8px">Assessed by ${esc(last.doctor || "your doctor")}. Always discuss results with your doctor.</p>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="card-h">Your cyst's journey</h3>
+        <h3 class="card-h">${t("journey")}</h3>
         <div class="journey">${ORDER.map((s, i) => `<div class="jstep ${s === st ? "on" : i < idx ? "past" : ""}"
           style="${s === st ? `background:${HEX[s]}` : ""}">${s}<span class="jsub">${esc(SHORT_PHASE[s] || "")}</span></div>`).join("")}</div>
-        <p class="small muted" style="margin:10px 0 0">Stages run from left (undetermined) to right (inactive). The highlighted stage is where your cyst is now.</p>
+        <p class="small muted" style="margin:10px 0 0">${t("journey_help")}</p>
       </div>
 
       <div class="dash-grid">
         <div class="card">
-          <h3 class="card-h">What changed</h3>
+          <h3 class="card-h">${t("what_changed")}</h3>
           ${(last.changes || []).map((c) => `<p class="small" style="margin:6px 0">• ${esc(c)}</p>`).join("")}
-          <h3 class="card-h" style="margin-top:14px">Exam history</h3>
+          <h3 class="card-h" style="margin-top:14px">${t("exam_history")}</h3>
           <div class="hist">${exams.slice().reverse().map((e) => `<div class="hist-row">
             <span class="small muted">${fmt(e.date)}</span>
             <span class="stg-pill" style="background:${HEX[e.final_stage]}">${esc(e.final_stage)}</span>
             <span class="small">${(e.changes || []).map(esc).join(" · ")}</span></div>`).join("")}</div>
         </div>
         <div class="card">
-          <h3 class="card-h">What your doctor may consider</h3>
+          <h3 class="card-h">${t("may_consider")}</h3>
           <div class="treatments">${(tx.options || []).map((o, i) => `<div class="tx ${i === 0 ? "first" : ""}"><span class="n">${i + 1}</span><span>${esc(o)}</span></div>`).join("")}</div>
           <p class="small muted">${esc(tx.reason || "")} Your doctor decides the right option for you.</p>
-          <h3 class="card-h" style="margin-top:14px">Questions to ask your doctor</h3>
+          <h3 class="card-h" style="margin-top:14px">${t("questions")}</h3>
           <ul class="ask">${questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="card-h">Your reports and scans</h3>
+        <h3 class="card-h">${t("files")}</h3>
         ${files.pdfs.length || files.scans.length ? `<div class="files">
           ${files.pdfs.map((p) => `<div class="file"><b>PDF report</b><div class="small muted">${fmt(p.created_at)}</div>
             ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<span class="muted">unavailable</span>`}</div>`).join("")}
           ${files.scans.map((s) => `<div class="file">${s.url ? `<img src="${esc(s.url)}" alt="CT scan" />` : ""}
             <div class="small muted" style="margin-top:6px">CT scan · ${fmt(s.created_at)}</div></div>`).join("")}
-        </div>` : `<p class="muted small">Your doctor will add reports and scans here.</p>`}
+        </div>` : `<p class="muted small">${t("no_files")}</p>`}
       </div>
     </div>`;
   await renderCareAndMap(root, ctx, last, st, tx, my);
@@ -568,8 +581,8 @@ async function renderPatientFeatures(root, ctx, my) {
   const myUpdates = reps.filter((r) => r.uploaded_role === "patient");
   root.insertAdjacentHTML("beforeend", `
     <section class="feature-block patient-block" id="patient-features">
-      <div class="feature-head">${tag("patient")}<h3 class="card-h">My doctor and my reports</h3>
-        <span class="small muted">Your ID: <b>${esc(profile.public_id || "")}</b></span></div>
+      <div class="feature-head">${tag("patient")}<h3 class="card-h">${t("doc_section")}</h3>
+        <span class="small muted">${t("your_id")}: <b>${esc(profile.public_id || "")}</b></span></div>
       <div class="dash-grid">
         <div class="card">
           <h3 class="card-h">My doctor</h3>
@@ -581,8 +594,8 @@ async function renderPatientFeatures(root, ctx, my) {
           : `<p class="muted small">You are not linked to a doctor yet. Register again with your doctor's ID, or ask them to link you.</p>`}
         </div>
         <div class="card">
-          <h3 class="card-h">Send an update to my doctor</h3>
-          <p class="small muted">Keep your doctor informed: upload a new report or a follow-up scan.</p>
+          <h3 class="card-h">${t("send_update")}</h3>
+          <p class="small muted">${t("send_help")}</p>
           ${d ? `<form id="upd-form" class="form-stack">
             <label class="field"><span>File (PDF or image)</span><input type="file" id="upd-file" accept="application/pdf,image/*" required /></label>
             <label class="field"><span>Type</span><select id="upd-type"><option value="follow-up">Follow-up</option><option value="ultrasound">Ultrasound</option><option value="ct">CT scan</option><option value="lab">Lab report</option><option value="other">Other</option></select></label>
@@ -592,18 +605,18 @@ async function renderPatientFeatures(root, ctx, my) {
         </div>
       </div>
       <div class="card" style="margin-top:14px">
-        <h3 class="card-h">Reports from my doctor</h3>
+        <h3 class="card-h">${t("from_doctor")}</h3>
         ${fromDoctor.length ? `<div class="files">${fromDoctor.map((r) => `<div class="file"><b>${esc(r.title || r.file_name)}</b>
           <div class="small muted">${esc(r.report_type)} · ${fmt(r.created_at)}</div>${r.note ? `<div class="small">${esc(r.note)}</div>` : ""}
           ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`).join("")}</div>`
-          : `<p class="muted small">Your doctor has not uploaded a report yet.</p>`}
+          : `<p class="muted small">${t("no_from_doctor")}</p>`}
       </div>
       <div class="card" style="margin-top:14px">
-        <h3 class="card-h">My updates to my doctor</h3>
+        <h3 class="card-h">${t("my_updates")}</h3>
         ${myUpdates.length ? `<div class="hist">${myUpdates.map((r) => `<div class="hist-row"><span class="small muted">${fmt(r.created_at)}</span>
           <span class="small">${esc(r.title || r.file_name)}${r.note ? " · " + esc(r.note) : ""}</span>
-          <span class="small ${r.seen_by_doctor ? "ok" : "muted"}">${r.seen_by_doctor ? "seen by doctor" : "not yet seen"}</span></div>`).join("")}</div>`
-          : `<p class="muted small">Nothing sent yet.</p>`}
+          <span class="small ${r.seen_by_doctor ? "ok" : "muted"}">${r.seen_by_doctor ? t("seen") : t("not_seen")}</span></div>`).join("")}</div>`
+          : `<p class="muted small">${t("no_updates")}</p>`}
       </div>
     </section>`);
   const f = document.getElementById("upd-form");

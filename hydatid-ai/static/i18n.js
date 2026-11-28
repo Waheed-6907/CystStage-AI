@@ -1,103 +1,103 @@
-// Patient-facing text in English, Hindi, Telugu and Urdu.
-// Translations were drafted for this prototype; have a native speaker review them before clinical use.
-export const LANGS = { en: "English", hi: "हिन्दी", te: "తెలుగు", ur: "اردو" };
-export const RTL = { ur: true };
+// Patient-facing language: English, Hindi, Telugu and Urdu. Doctors always see English.
+// Translations are plain, short sentences; medical wording should be checked by a clinician who reads each language.
+export const LANGS = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "te", label: "తెలుగు" },
+  { code: "ur", label: "اردو" },
+];
 
-export const T = {
+const D = {
   en: {
-    title: "Your hydatid cyst report", stage: "Stage", confidence: "How sure the system is",
-    review: "Needs expert review: please see a specialist", ok: "The evidence is consistent",
-    what: "What this means", treatment: "Treatment options your doctor may consider",
-    location: "Where it is", size: "Size", date: "Date", patient: "Patient",
-    expires: "This link is valid until", disclaimer: "This report supports your doctor's advice. It does not replace it.",
-    print: "Save / print as PDF", heatmap: "Where the AI looked on your scan", model3d: "Your cyst in 3D",
-    phase: { Active: "Active", Transitional: "Transitional", Inactive: "Inactive", Undetermined: "Not yet confirmed" },
-    organ: { liver: "Liver", lung: "Lung", other: "Other organ", unknown: "Not stated" }, segment: "segment",
-    tx: { tablets: "Albendazole tablets", pair: "Needle drainage (PAIR)", catheter: "Catheter drainage", surgery: "Surgery (operation)",
-          watch: "Regular ultrasound check-ups (watch and wait)", confirm: "More tests first to confirm the diagnosis" },
+    hello: "Hello", result_sub: "Your latest result", journey: "Your cyst's journey",
+    journey_help: "Stages run from left (not yet known) to right (inactive). The highlighted stage is where your cyst is now.",
+    what_changed: "What changed", exam_history: "Exam history", may_consider: "What your doctor may consider",
+    questions: "Questions to ask your doctor", files: "Your reports and scans", no_files: "Your doctor will add reports and scans here.",
+    no_result: "There is no result to show yet. Your doctor will save your assessment here.",
+    doc_section: "My doctor and my reports", your_id: "Your ID", my_doctor: "My doctor",
+    send_update: "Send an update to my doctor", send_help: "Keep your doctor informed: upload a new report or a follow-up scan.",
+    file_label: "File (PDF or image)", type_label: "Type", changed_label: "What has changed? (optional)", send_btn: "Send update",
+    from_doctor: "Reports from my doctor", no_from_doctor: "Your doctor has not uploaded a report yet.",
+    my_updates: "My updates to my doctor", no_updates: "Nothing sent yet.",
+    seen: "seen by doctor", not_seen: "not yet seen",
+    popup_title_doctor: "New report from your doctor", popup_open: "Open",
+    popup_title_patient: "Update sent", popup_body_ok: "Your doctor has been informed.",
+    journey_now: "where your cyst is now", change_since: "Change since last scan",
+    questions_list: ["What stage is my cyst, and what does that mean for me day to day?", "Does it need treatment now, or is watching it enough?", "When should my next scan be?", "Which warning signs mean I should come in sooner?"],
+    stage_word: "Stage", language: "Language",
   },
   hi: {
-    title: "आपकी हाइडैटिड सिस्ट रिपोर्ट", stage: "चरण", confidence: "सिस्टम कितना निश्चित है",
-    review: "विशेषज्ञ की जाँच ज़रूरी है: कृपया विशेषज्ञ डॉक्टर से मिलें", ok: "सबूत एक-दूसरे से मेल खाते हैं",
-    what: "इसका क्या मतलब है", treatment: "इलाज के विकल्प जिन पर आपके डॉक्टर विचार कर सकते हैं",
-    location: "यह कहाँ है", size: "आकार", date: "तारीख", patient: "मरीज़",
-    expires: "यह लिंक इस तारीख तक मान्य है", disclaimer: "यह रिपोर्ट आपके डॉक्टर की सलाह में मदद करती है, उसकी जगह नहीं लेती।",
-    print: "PDF के रूप में सेव / प्रिंट करें", heatmap: "AI ने आपके स्कैन में कहाँ देखा", model3d: "आपकी सिस्ट 3D में",
-    phase: { Active: "सक्रिय", Transitional: "बदलाव की अवस्था", Inactive: "निष्क्रिय", Undetermined: "अभी पुष्टि नहीं हुई" },
-    organ: { liver: "लिवर (जिगर)", lung: "फेफड़ा", other: "अन्य अंग", unknown: "बताया नहीं गया" }, segment: "खंड",
-    tx: { tablets: "एल्बेंडाज़ोल की गोलियाँ", pair: "सुई से तरल निकालना (PAIR)", catheter: "कैथेटर से तरल निकालना", surgery: "ऑपरेशन (सर्जरी)",
-          watch: "नियमित अल्ट्रासाउंड से निगरानी", confirm: "पहले और जाँच करके पुष्टि" },
+    hello: "नमस्ते", result_sub: "आपका ताज़ा परिणाम", journey: "आपकी सिस्ट की स्थिति",
+    journey_help: "चरण बाएँ (अभी तय नहीं) से दाएँ (निष्क्रिय) तक जाते हैं। चिह्नित चरण आपकी सिस्ट की वर्तमान स्थिति है।",
+    what_changed: "क्या बदला", exam_history: "जाँच का इतिहास", may_consider: "आपके डॉक्टर क्या विचार कर सकते हैं",
+    questions: "डॉक्टर से पूछने वाले प्रश्न", files: "आपकी रिपोर्ट और स्कैन", no_files: "आपके डॉक्टर रिपोर्ट और स्कैन यहाँ जोड़ेंगे।",
+    no_result: "अभी दिखाने के लिए कोई परिणाम नहीं है। आपके डॉक्टर आपकी जाँच यहाँ सहेजेंगे।",
+    doc_section: "मेरे डॉक्टर और मेरी रिपोर्ट", your_id: "आपकी आईडी", my_doctor: "मेरे डॉक्टर",
+    send_update: "डॉक्टर को अपडेट भेजें", send_help: "अपने डॉक्टर को सूचित रखें: नई रिपोर्ट या फ़ॉलो-अप स्कैन अपलोड करें।",
+    file_label: "फ़ाइल (PDF या इमेज)", type_label: "प्रकार", changed_label: "क्या बदला है? (वैकल्पिक)", send_btn: "अपडेट भेजें",
+    from_doctor: "डॉक्टर की रिपोर्ट", no_from_doctor: "आपके डॉक्टर ने अभी तक कोई रिपोर्ट अपलोड नहीं की है।",
+    my_updates: "डॉक्टर को मेरे अपडेट", no_updates: "अभी तक कुछ नहीं भेजा।",
+    seen: "डॉक्टर ने देखा", not_seen: "अभी तक नहीं देखा",
+    popup_title_doctor: "आपके डॉक्टर की नई रिपोर्ट", popup_open: "खोलें",
+    popup_title_patient: "अपडेट भेजा गया", popup_body_ok: "आपके डॉक्टर को सूचित कर दिया गया है।",
+    journey_now: "आपकी सिस्ट अभी कहाँ है", change_since: "पिछली जाँच से बदलाव",
+    questions_list: ["मेरी सिस्ट किस चरण में है, और रोज़मर्रा की ज़िंदगी में इसका क्या मतलब है?", "क्या अभी इलाज ज़रूरी है, या केवल निगरानी काफ़ी है?", "मेरा अगला स्कैन कब होना चाहिए?", "कौन से लक्षण बताते हैं कि मुझे जल्दी आना चाहिए?"],
+    stage_word: "चरण", language: "भाषा",
   },
   te: {
-    title: "మీ హైడాటిడ్ సిస్ట్ నివేదిక", stage: "దశ", confidence: "సిస్టమ్ ఎంత ఖచ్చితంగా ఉంది",
-    review: "నిపుణుల పరిశీలన అవసరం: దయచేసి నిపుణ వైద్యుడిని కలవండి", ok: "ఆధారాలు ఒకదానితో ఒకటి సరిపోతున్నాయి",
-    what: "దీని అర్థం ఏమిటి", treatment: "మీ డాక్టర్ పరిశీలించే చికిత్స ఎంపికలు",
-    location: "ఇది ఎక్కడ ఉంది", size: "పరిమాణం", date: "తేదీ", patient: "రోగి",
-    expires: "ఈ లింక్ ఈ తేదీ వరకు చెల్లుతుంది", disclaimer: "ఈ నివేదిక మీ డాక్టర్ సలహాకు సహాయం చేస్తుంది, దాని స్థానాన్ని తీసుకోదు.",
-    print: "PDF గా సేవ్ / ప్రింట్ చేయండి", heatmap: "మీ స్కాన్‌లో AI ఎక్కడ చూసింది", model3d: "మీ సిస్ట్ 3D లో",
-    phase: { Active: "చురుకైనది", Transitional: "మార్పు దశ", Inactive: "నిష్క్రియం", Undetermined: "ఇంకా నిర్ధారించలేదు" },
-    organ: { liver: "కాలేయం", lung: "ఊపిరితిత్తి", other: "ఇతర అవయవం", unknown: "చెప్పలేదు" }, segment: "భాగం",
-    tx: { tablets: "ఆల్బెండజోల్ మాత్రలు", pair: "సూదితో ద్రవం తీయడం (PAIR)", catheter: "క్యాథెటర్ ద్వారా ద్రవం తీయడం", surgery: "శస్త్రచికిత్స (ఆపరేషన్)",
-          watch: "క్రమం తప్పకుండా అల్ట్రాసౌండ్‌తో పర్యవేక్షణ", confirm: "ముందుగా మరిన్ని పరీక్షలతో నిర్ధారణ" },
+    hello: "నమస్కారం", result_sub: "మీ తాజా ఫలితం", journey: "మీ సిస్ట్ ప్రయాణం",
+    journey_help: "దశలు ఎడమ (ఇంకా నిర్ధారణ కాలేదు) నుండి కుడి (నిష్క్రియ) వరకు ఉంటాయి. హైలైట్ చేసిన దశ మీ సిస్ట్ ప్రస్తుత స్థితి.",
+    what_changed: "ఏమి మారింది", exam_history: "పరీక్షల చరిత్ర", may_consider: "మీ డాక్టర్ పరిశీలించే అంశాలు",
+    questions: "డాక్టర్‌ను అడగాల్సిన ప్రశ్నలు", files: "మీ రిపోర్టులు మరియు స్కాన్లు", no_files: "మీ డాక్టర్ ఇక్కడ రిపోర్టులు మరియు స్కాన్లు జోడిస్తారు.",
+    no_result: "ఇంకా చూపించడానికి ఫలితం లేదు. మీ డాక్టర్ మీ పరీక్షను ఇక్కడ భద్రపరుస్తారు.",
+    doc_section: "నా డాక్టర్ మరియు నా రిపోర్టులు", your_id: "మీ ID", my_doctor: "నా డాక్టర్",
+    send_update: "డాక్టర్‌కు అప్‌డేట్ పంపండి", send_help: "మీ డాక్టర్‌కు తెలియజేయండి: కొత్త రిపోర్ట్ లేదా ఫాలో-అప్ స్కాన్ అప్‌లోడ్ చేయండి.",
+    file_label: "ఫైల్ (PDF లేదా ఇమేజ్)", type_label: "రకం", changed_label: "ఏమి మారింది? (ఐచ్ఛికం)", send_btn: "అప్‌డేట్ పంపండి",
+    from_doctor: "డాక్టర్ రిపోర్టులు", no_from_doctor: "మీ డాక్టర్ ఇంకా ఏ రిపోర్టూ అప్‌లోడ్ చేయలేదు.",
+    my_updates: "డాక్టర్‌కు నా అప్‌డేట్లు", no_updates: "ఇంకా ఏమీ పంపలేదు.",
+    seen: "డాక్టర్ చూశారు", not_seen: "ఇంకా చూడలేదు",
+    popup_title_doctor: "మీ డాక్టర్ నుండి కొత్త రిపోర్ట్", popup_open: "తెరవండి",
+    popup_title_patient: "అప్‌డేట్ పంపబడింది", popup_body_ok: "మీ డాక్టర్‌కు తెలియజేయబడింది.",
+    journey_now: "మీ సిస్ట్ ఇప్పుడు ఉన్న దశ", change_since: "గత పరీక్ష నుండి మార్పు",
+    questions_list: ["నా సిస్ట్ ఏ దశలో ఉంది, రోజువారీ జీవితంలో దీని అర్థం ఏమిటి?", "ఇప్పుడు చికిత్స అవసరమా, లేక పరిశీలన సరిపోతుందా?", "నా తదుపరి స్కాన్ ఎప్పుడు చేయాలి?", "ఏ హెచ్చరిక సంకేతాలు ఉంటే నేను త్వరగా రావాలి?"],
+    stage_word: "దశ", language: "భాష",
   },
   ur: {
-    title: "آپ کی ہائیڈیٹڈ سسٹ رپورٹ", stage: "مرحلہ", confidence: "سسٹم کتنا یقینی ہے",
-    review: "ماہر کا جائزہ ضروری ہے: براہ کرم ماہر ڈاکٹر سے ملیں", ok: "شواہد آپس میں مطابقت رکھتے ہیں",
-    what: "اس کا مطلب کیا ہے", treatment: "علاج کے اختیارات جن پر آپ کے ڈاکٹر غور کر سکتے ہیں",
-    location: "یہ کہاں ہے", size: "سائز", date: "تاریخ", patient: "مریض",
-    expires: "یہ لنک اس تاریخ تک کارآمد ہے", disclaimer: "یہ رپورٹ آپ کے ڈاکٹر کے مشورے میں مدد دیتی ہے، اس کی جگہ نہیں لیتی۔",
-    print: "PDF کے طور پر محفوظ / پرنٹ کریں", heatmap: "AI نے آپ کے اسکین میں کہاں دیکھا", model3d: "آپ کی سسٹ 3D میں",
-    phase: { Active: "فعال", Transitional: "تبدیلی کا مرحلہ", Inactive: "غیر فعال", Undetermined: "ابھی تصدیق نہیں ہوئی" },
-    organ: { liver: "جگر", lung: "پھیپھڑا", other: "دوسرا عضو", unknown: "نہیں بتایا گیا" }, segment: "حصہ",
-    tx: { tablets: "البینڈازول کی گولیاں", pair: "سوئی سے مائع نکالنا (PAIR)", catheter: "کیتھیٹر کے ذریعے نکاسی", surgery: "آپریشن (سرجری)",
-          watch: "باقاعدہ الٹراساؤنڈ سے نگرانی", confirm: "پہلے مزید ٹیسٹ سے تصدیق" },
+    hello: "خوش آمدید", result_sub: "آپ کا تازہ ترین نتیجہ", journey: "آپ کی سسٹ کا سفر",
+    journey_help: "مراحل بائیں (ابھی معلوم نہیں) سے دائیں (غیر فعال) تک ہیں۔ نمایاں مرحلہ وہ ہے جہاں آپ کی سسٹ اب ہے۔",
+    what_changed: "کیا بدلا", exam_history: "معائنے کی تاریخ", may_consider: "آپ کا ڈاکٹر کیا غور کر سکتا ہے",
+    questions: "ڈاکٹر سے پوچھنے کے سوالات", files: "آپ کی رپورٹس اور اسکینز", no_files: "آپ کا ڈاکٹر یہاں رپورٹس اور اسکینز شامل کرے گا۔",
+    no_result: "ابھی دکھانے کے لیے کوئی نتیجہ نہیں ہے۔ آپ کا ڈاکٹر آپ کا معائنہ یہاں محفوظ کرے گا۔",
+    doc_section: "میرا ڈاکٹر اور میری رپورٹس", your_id: "آپ کی آئی ڈی", my_doctor: "میرا ڈاکٹر",
+    send_update: "ڈاکٹر کو اپ ڈیٹ بھیجیں", send_help: "اپنے ڈاکٹر کو باخبر رکھیں: نئی رپورٹ یا فالو اپ اسکین اپ لوڈ کریں۔",
+    file_label: "فائل (PDF یا تصویر)", type_label: "قسم", changed_label: "کیا تبدیل ہوا ہے؟ (اختیاری)", send_btn: "اپ ڈیٹ بھیجیں",
+    from_doctor: "ڈاکٹر کی رپورٹس", no_from_doctor: "آپ کے ڈاکٹر نے ابھی تک کوئی رپورٹ اپ لوڈ نہیں کی۔",
+    my_updates: "ڈاکٹر کو میری اپ ڈیٹس", no_updates: "ابھی تک کچھ نہیں بھیجا۔",
+    seen: "ڈاکٹر نے دیکھ لیا", not_seen: "ابھی تک نہیں دیکھا",
+    popup_title_doctor: "آپ کے ڈاکٹر کی نئی رپورٹ", popup_open: "کھولیں",
+    popup_title_patient: "اپ ڈیٹ بھیج دی گئی", popup_body_ok: "آپ کے ڈاکٹر کو اطلاع دے دی گئی ہے۔",
+    journey_now: "آپ کی سسٹ اب کہاں ہے", change_since: "پچھلے اسکین کے بعد تبدیلی",
+    questions_list: ["میری سسٹ کس مرحلے پر ہے، اور روزمرہ زندگی میں اس کا کیا مطلب ہے؟", "کیا ابھی علاج ضروری ہے، یا صرف نگرانی کافی ہے؟", "میرا اگلا اسکین کب ہونا چاہیے؟", "کون سی علامات ہوں تو مجھے جلد آنا چاہیے؟"],
+    stage_word: "مرحلہ", language: "زبان",
   },
 };
 
-// plain-language stage explanations: [what it looks like, what it means]
-export const STAGE_TEXT = {
-  hi: {
-    CL: ["तरल से भरी एक साधारण गाँठ; अभी ऐसा कोई निशान नहीं है जो पक्का करे कि यह हाइडैटिड सिस्ट है।", "यह हाइडैटिड या कोई और सिस्ट हो सकती है। इलाज से पहले पुष्टि ज़रूरी है।"],
-    CE1: ["तरल से भरी एक अकेली थैली, जिसकी दीवार दोहरी दिखती है।", "परजीवी जीवित है और सिस्ट सक्रिय है।"],
-    CE2: ["एक बड़ी थैली जिसके अंदर कई छोटी 'बेटी' थैलियाँ हैं, मधुमक्खी के छत्ते जैसी।", "सिस्ट सक्रिय है और बढ़ रही है।"],
-    CE3a: ["अंदर की परत अलग होकर तैर रही है, पानी में कमल जैसी।", "सिस्ट कमज़ोर पड़ने लगी है; यह बदलाव की अवस्था में है।"],
-    CE3b: ["बेटी थैलियाँ एक गाढ़े, आंशिक रूप से ठोस पदार्थ के अंदर हैं।", "बदलाव की अवस्था, लेकिन फिर से सक्रिय हो सकती है; इलाज अक्सर कठिन होता है।"],
-    CE4: ["अंदर का पदार्थ उलझे ऊन के गोले जैसा ठोस हो गया है।", "आमतौर पर निष्क्रिय और खत्म हो रही सिस्ट।"],
-    CE5: ["दीवार कैल्शियम से अंडे के छिलके जैसी सख्त हो गई है।", "निष्क्रिय; आमतौर पर सिर्फ़ निगरानी की जाती है।"],
-  },
-  te: {
-    CL: ["ద్రవంతో నిండిన ఒక సాధారణ గడ్డ; ఇది హైడాటిడ్ సిస్ట్ అని ఇంకా ఖచ్చితమైన గుర్తు లేదు.", "ఇది హైడాటిడ్ కావచ్చు లేదా వేరే సిస్ట్ కావచ్చు. చికిత్సకు ముందు నిర్ధారణ అవసరం."],
-    CE1: ["ద్రవంతో నిండిన ఒకే సంచి, దాని గోడ రెండు పొరలుగా కనిపిస్తుంది.", "పరాన్నజీవి బతికే ఉంది, సిస్ట్ చురుకుగా ఉంది."],
-    CE2: ["ఒక పెద్ద సంచి లోపల అనేక చిన్న 'కూతురు' సంచులు, తేనెతుట్టెలా.", "సిస్ట్ చురుకుగా ఉంది, పెరుగుతోంది."],
-    CE3a: ["లోపలి పొర విడిపోయి తేలుతోంది, నీటిలో కలువ పువ్వులా.", "సిస్ట్ బలహీనపడుతోంది; ఇది మార్పు దశలో ఉంది."],
-    CE3b: ["కూతురు సంచులు చిక్కటి, పాక్షికంగా గట్టి పదార్థంలో ఉన్నాయి.", "మార్పు దశ, కానీ మళ్లీ చురుకుగా మారవచ్చు; చికిత్స తరచుగా కష్టం."],
-    CE4: ["లోపలి పదార్థం చిక్కుపడిన ఉన్ని ఉండలా గట్టిగా మారింది.", "సాధారణంగా నిష్క్రియంగా, క్షీణిస్తున్న సిస్ట్."],
-    CE5: ["గోడ కాల్షియంతో గుడ్డు పెంకులా గట్టిపడింది.", "నిష్క్రియం; సాధారణంగా పర్యవేక్షణ మాత్రమే చేస్తారు."],
-  },
-  ur: {
-    CL: ["مائع سے بھری ایک سادہ گانٹھ؛ ابھی کوئی ایسی نشانی نہیں جو ثابت کرے کہ یہ ہائیڈیٹڈ سسٹ ہے۔", "یہ ہائیڈیٹڈ یا کوئی اور سسٹ ہو سکتی ہے۔ علاج سے پہلے تصدیق ضروری ہے۔"],
-    CE1: ["مائع سے بھری ایک اکیلی تھیلی، جس کی دیوار دوہری نظر آتی ہے۔", "طفیلی زندہ ہے اور سسٹ فعال ہے۔"],
-    CE2: ["ایک بڑی تھیلی جس کے اندر کئی چھوٹی 'بیٹی' تھیلیاں ہیں، شہد کے چھتے کی طرح۔", "سسٹ فعال ہے اور بڑھ رہی ہے۔"],
-    CE3a: ["اندر کی جھلی الگ ہو کر تیر رہی ہے، پانی میں کنول کی طرح۔", "سسٹ کمزور ہو رہی ہے؛ یہ تبدیلی کے مرحلے میں ہے۔"],
-    CE3b: ["بیٹی تھیلیاں ایک گاڑھے، جزوی طور پر ٹھوس مادے کے اندر ہیں۔", "تبدیلی کا مرحلہ، لیکن دوبارہ فعال ہو سکتی ہے؛ علاج اکثر مشکل ہوتا ہے۔"],
-    CE4: ["اندر کا مادہ الجھے اون کے گولے کی طرح ٹھوس ہو گیا ہے۔", "عام طور پر غیر فعال اور ختم ہوتی سسٹ۔"],
-    CE5: ["دیوار کیلشیم سے انڈے کے چھلکے کی طرح سخت ہو گئی ہے۔", "غیر فعال؛ عام طور پر صرف نگرانی کی جاتی ہے۔"],
-  },
-};
+export let LANG = (typeof localStorage !== "undefined" && localStorage.getItem("pt-lang")) || "en";
+if (!D[LANG]) LANG = "en";
 
-export function treatmentKeys(options) {
-  const keys = [];
-  options.forEach((o) => {
-    const t = o.toLowerCase();
-    if (t.includes("confirm diagnosis")) keys.push("confirm");
-    else if (t.includes("watch and wait")) keys.push("watch");
-    else if (t.includes("non-pair") || t.includes("catheter")) keys.push("catheter");
-    else if (t.includes("pair")) keys.push("pair");
-    else if (t.includes("surgery")) keys.push("surgery");
-    else if (t.includes("albendazole")) keys.push("tablets");
-    if ((t.includes("pair") || t.includes("surgery") || t.includes("catheter")) && t.includes("albendazole")) keys.push("tablets");
-  });
-  return [...new Set(keys)];
+export function t(key) {
+  const v = (D[LANG] && D[LANG][key]) ?? D.en[key];
+  return v === undefined ? key : v;
 }
 
-export const PHASE_KEY = (phase) => (phase.startsWith("Undetermined") ? "Undetermined" : phase);
+export function setLang(code) {
+  if (!D[code]) return;
+  LANG = code;
+  localStorage.setItem("pt-lang", code);
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === "ur" ? "rtl" : "ltr";
+}
+
+// apply the saved language to the page as soon as it loads
+document.documentElement.lang = LANG;
+document.documentElement.dir = LANG === "ur" ? "rtl" : "ltr";

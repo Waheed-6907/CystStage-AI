@@ -66,3 +66,28 @@ function close(card) {
   card.addEventListener("animationend", () => card.remove(), { once: true });
   setTimeout(() => card.remove(), 600);
 }
+
+// a centred alert for patients: it stays on screen until the patient clicks Open
+export function alertModal({ title, body = "", cta = "Open", onOpen = null, kind = "doctor" }) {
+  const wrap = document.createElement("div");
+  wrap.className = "am-wrap";
+  wrap.setAttribute("role", "alertdialog");
+  wrap.setAttribute("aria-modal", "true");
+  wrap.innerHTML = `
+    <div class="am nt-${kind}">
+      <div class="am-ico">${ICON[kind] || ICON.info}</div>
+      <h3 class="am-title">${esc(title)}</h3>
+      ${body ? `<p class="am-text">${esc(body)}</p>` : ""}
+      <button class="am-btn" type="button">${esc(cta)}</button>
+    </div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("in"));
+  chime(kind);
+  wrap.querySelector(".am-btn").onclick = () => {
+    wrap.classList.add("out");
+    setTimeout(() => wrap.remove(), 350);
+    if (onOpen) onOpen();
+  };
+  wrap.querySelector(".am-btn").focus();
+  return wrap;
+}

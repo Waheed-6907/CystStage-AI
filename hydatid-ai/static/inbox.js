@@ -1,7 +1,8 @@
 // Watches patient_reports and raises a pop-up when a doctor gets a patient update, or a patient gets a doctor report.
 // Uses Supabase Realtime when the table is in the publication, and polls every 15 seconds as a fallback.
 import * as S from "/static/store.js";
-import { notify } from "/static/notify.js";
+import { notify, alertModal } from "/static/notify.js";
+import { t } from "/static/i18n.js";
 
 const POLL_MS = 15000;
 let started = false;
@@ -39,8 +40,9 @@ export function startInbox({ role, profileId, go }) {
       notify({ kind: "patient", title: `New update from ${who}`,
         body: `${what}${row.note ? " — " + row.note : ""}`, onOpen: () => go("home") });
     } else {
-      notify({ kind: "doctor", title: `${who} sent you a report`,
-        body: `${what}${row.note ? " — " + row.note : ""}`, onOpen: () => go("reports") });
+      // patients get a centred alert that waits until they click Open
+      alertModal({ kind: "doctor", title: t("popup_title_doctor"), cta: t("popup_open"),
+        body: `${who}: ${what}${row.note ? " — " + row.note : ""}`, onOpen: () => go("reports") });
     }
   }
 
