@@ -665,3 +665,76 @@ body[data-role="doctor"] .patient-only{display:none !important}
 @media (max-width:900px){.dash-grid{grid-template-columns:1fr}.dash-head{align-items:flex-start}}
 /* 3D Stages: labels can be switched off */
 #ex-3d.no-labels .anat-labels,#ex-3d.no-labels .anat-tag{display:none}
+
+/* ---------- 3D Stages: life story timeline ---------- */
+.life{margin-top:16px;display:grid;gap:14px}
+.life-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.life-track{position:relative;padding:18px 4px 6px}
+.life-rail{position:absolute;left:4px;right:4px;top:26px;height:8px;border-radius:99px;background:#E7EDF3;overflow:hidden}
+.life-rail i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#CBD5E1,#FB7185 25%,#FBBF24 55%,#94A3B8 75%,#E2E8F0);transition:width .18s linear}
+#life-range{position:relative;z-index:2;width:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;height:26px;cursor:pointer}
+#life-range::-webkit-slider-runnable-track{background:transparent;height:8px}
+#life-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0F766E;box-shadow:0 4px 12px rgba(15,23,42,.2);margin-top:-7px}
+#life-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #0F766E}
+.life-ticks{position:relative;height:36px;margin-top:4px}
+.life-ticks button{position:absolute;transform:translateX(-50%);border:0;background:none;cursor:pointer;font:600 12px/1.2 inherit;color:var(--muted);padding:4px 6px;border-radius:8px;transition:color .2s,background .2s}
+.life-ticks button:hover{background:#F1F5F9;color:var(--ink)}
+.life-ticks button.on{color:var(--ink);background:#F0FDFA}
+.life-ticks button::before{content:"";display:block;width:2px;height:8px;margin:0 auto 3px;background:currentColor;opacity:.5}
+.life-read{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:18px;align-items:start}
+@media (max-width:760px){.life-read{grid-template-columns:1fr}}
+.life-now{border-radius:16px;padding:16px 18px;background:#F8FAFC;border:1px solid var(--line)}
+.life-now b{display:block;font-size:34px;line-height:1;letter-spacing:-.02em;transition:color .3s}
+.life-now span{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.life-feats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.life-feats li{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;animation:lifeIn .45s var(--ease) both}
+@keyframes lifeIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+/* ---------- 3D Stages: futuristic life-story timeline ---------- */
+#life{position:relative;overflow:hidden;color:#E0F7FF;background:
+  radial-gradient(120% 90% at 0% 0%,rgba(34,211,238,.16),transparent 55%),
+  radial-gradient(90% 80% at 100% 100%,rgba(168,85,247,.16),transparent 60%),
+  linear-gradient(180deg,#06101f,#0a1a2e);border:1px solid rgba(56,189,248,.35);
+  box-shadow:0 0 0 1px rgba(56,189,248,.12),0 24px 60px rgba(2,8,20,.45),inset 0 0 60px rgba(34,211,238,.06)}
+#life::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
+  background-size:28px 28px;animation:gridDrift 18s linear infinite}
+#life::after{content:"";position:absolute;left:0;right:0;height:120px;top:-120px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(34,211,238,.10),transparent);animation:scanDown 5.5s ease-in-out infinite}
+@keyframes gridDrift{to{background-position:28px 28px}}
+@keyframes scanDown{0%{top:-120px}100%{top:100%}}
+#life>*{position:relative;z-index:1}
+#life .eyebrow{color:#67E8F9;letter-spacing:.2em;text-shadow:0 0 12px rgba(34,211,238,.7)}
+#life .card-h{color:#F0FDFF;text-shadow:0 0 18px rgba(34,211,238,.35)}
+#life .small.muted,#life .muted{color:#8fb8cc !important}
+#life-play{background:linear-gradient(135deg,#06b6d4,#8b5cf6);border:0;color:#fff;font-weight:700;letter-spacing:.04em;box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 10px 30px rgba(34,211,238,.35);transition:transform .2s,box-shadow .2s}
+#life-play:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 14px 40px rgba(139,92,246,.5)}
+.life-rail{height:10px;background:rgba(15,38,64,.9);border:1px solid rgba(56,189,248,.35);box-shadow:0 0 16px rgba(34,211,238,.25) inset}
+.life-rail i{position:relative;background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#f0abfc);box-shadow:0 0 18px rgba(34,211,238,.9),0 0 36px rgba(139,92,246,.6);transition:width .2s linear}
+.life-rail i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);transform:translateX(-100%);animation:railSweep 1.8s linear infinite}
+@keyframes railSweep{to{transform:translateX(100%)}}
+#life-range::-webkit-slider-thumb{background:radial-gradient(circle,#fff 0 35%,#22d3ee 40%);border:2px solid #67e8f9;box-shadow:0 0 0 6px rgba(34,211,238,.18),0 0 24px rgba(34,211,238,.9);animation:thumbPulse 1.6s ease-in-out infinite}
+#life-range::-moz-range-thumb{background:#22d3ee;border:2px solid #fff;box-shadow:0 0 18px rgba(34,211,238,.9)}
+@keyframes thumbPulse{50%{box-shadow:0 0 0 12px rgba(34,211,238,.04),0 0 34px rgba(34,211,238,1)}}
+.life-ticks button{color:#7dd3fc;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-shadow:0 0 8px currentColor;transition:transform .25s,text-shadow .25s,opacity .25s;opacity:.7}
+.life-ticks button::before{width:1px;height:14px;background:linear-gradient(currentColor,transparent);opacity:.9}
+.life-ticks button:hover{background:rgba(34,211,238,.08);color:#fff;opacity:1;transform:translateX(-50%) translateY(-2px)}
+.life-ticks button.on{opacity:1;color:#fff;background:rgba(34,211,238,.12);transform:translateX(-50%) scale(1.12);text-shadow:0 0 14px #22d3ee,0 0 28px #8b5cf6;animation:nodeBlink 2.4s ease-in-out infinite}
+@keyframes nodeBlink{50%{text-shadow:0 0 6px #22d3ee,0 0 12px #8b5cf6}}
+.life-now{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(34,211,238,.14),rgba(139,92,246,.10));border:1px solid rgba(103,232,249,.45);box-shadow:0 0 30px rgba(34,211,238,.18) inset,0 0 24px rgba(34,211,238,.12)}
+.life-now::before{content:"";position:absolute;inset:-40% -10%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(103,232,249,.25) 90%,transparent 100%);animation:radarSpin 6s linear infinite;pointer-events:none}
+@keyframes radarSpin{to{transform:rotate(360deg)}}
+.life-now>*{position:relative}
+.life-now b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-shadow:0 0 22px currentColor;animation:glitch 4s steps(1) infinite}
+@keyframes glitch{0%,92%,100%{transform:none;text-shadow:0 0 22px currentColor}93%{transform:translateX(-2px);text-shadow:2px 0 #f0abfc,-2px 0 #22d3ee}96%{transform:translateX(2px);text-shadow:-2px 0 #f0abfc,2px 0 #22d3ee}}
+.life-now span{color:#a5f3fc !important}
+.life-feats li{background:linear-gradient(90deg,rgba(15,38,64,.85),rgba(15,38,64,.55));border:1px solid rgba(56,189,248,.28);color:#e0f7ff;border-left:3px solid #22d3ee;box-shadow:0 0 18px rgba(34,211,238,.10);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.life-feats li::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(103,232,249,.28),transparent);transform:translateX(-120%);animation:featSweep 2.6s ease-in-out infinite}
+.life-feats li:nth-child(2)::after{animation-delay:.6s}.life-feats li:nth-child(3)::after{animation-delay:1.2s}.life-feats li:nth-child(4)::after{animation-delay:1.8s}
+@keyframes featSweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+.life-feats li:hover{transform:translateX(4px);box-shadow:0 0 26px rgba(34,211,238,.28);border-color:#67e8f9}
+@keyframes lifeIn{from{opacity:0;transform:translateX(24px) skewX(-8deg);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.life-feats li{animation:lifeIn .55s cubic-bezier(.2,.8,.2,1) both}
+#life p.small.muted{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){#life::before,#life::after,.life-rail i::after,.life-now::before,.life-feats li::after,.life-now b,.life-ticks button.on{animation:none !important}}
+#life .eyebrow{background:rgba(34,211,238,.12);border:1px solid rgba(103,232,249,.45);padding:3px 10px;border-radius:99px}

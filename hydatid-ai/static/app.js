@@ -663,6 +663,7 @@ function exSet(stage, sizeCm) {
 }
 function initExplorer() {
   viewers.ex = createAnatomyViewer($("#ex-3d"), { distance: 4.4 });
+  initLife();
   $("#ex-xray").closest(".toggle").hidden = true;
   $("#ex-xray").onchange = null;
   $("#ex-dots").innerHTML = META.stages.map((s, i) => { const [c, so] = PHASE_STYLE[s]; return `<div class="st" data-i="${i}" style="--col:${c};--soft:${so};padding:6px 2px;font-size:12.5px">${s}</div>`; }).join("");
@@ -675,11 +676,64 @@ function initExplorer() {
   document.addEventListener("keydown", (e) => { if (current !== "explore") return; if (e.key === "ArrowRight") $("#ex-next").click(); if (e.key === "ArrowLeft") $("#ex-prev").click(); });
   exGo(exIdx, true);
 }
+// life story: one continuous timeline through the stages, with the cyst growing and then calcifying
+const LIFE_SIZE = [3, 4, 5, 6, 7, 6, 5]; // illustrative cm for CL, CE1, CE2, CE3a, CE3b, CE4, CE5
+let LIFE_V = 0, LIFE_TWEEN = null, LIFE_LAST = { stage: null, size: null };
+function lifeFrame(v) {
+  const names = META.stages, n = names.length;
+  LIFE_V = Math.max(0, Math.min(n - 1, v));
+  const a = Math.floor(LIFE_V), b = Math.min(n - 1, a + 1), f = LIFE_V - a;
+  const size = +(LIFE_SIZE[a] + (LIFE_SIZE[b] - LIFE_SIZE[a]) * f).toFixed(1);
+  const stage = names[Math.round(LIFE_V)];
+  if (stage !== LIFE_LAST.stage || Math.abs(size - (LIFE_LAST.size ?? -9)) >= 0.25) {
+    LIFE_LAST = { stage, size };
+    viewers.ex.set({ organ: "liver", stage, size, segment: EX_SEGMENT });
+  }
+  $("#life-range").value = LIFE_V;
+  $("#ex-badge").textContent = `${stage} · ${SHORT_PHASE[stage]}`; $("#ex-badge").style.color = HEX[stage];
+  $("#life-fill").style.width = (LIFE_V / (n - 1)) * 100 + "%";
+  const info = META.stage_info[stage] || {};
+  $("#life-now").innerHTML = `<b style="color:${HEX[stage]}">${stage}</b><span>${esc(info.name || SHORT_PHASE[stage] || "")} · about ${size} cm</span>`;
+  $("#life-feats").innerHTML = (info.signs || []).map((x, i) => `<li style="animation-delay:${i * 0.07}s">${esc(x)}</li>`).join("");
+  $$("#life-ticks button").forEach((b, i) => b.classList.toggle("on", i === Math.round(LIFE_V)));
+  $$("#ex-dots .st").forEach((d) => d.classList.toggle("on", +d.dataset.i === Math.round(LIFE_V)));
+}
+function lifeTo(target, ms = 900) {
+  cancelAnimationFrame(LIFE_TWEEN);
+  const from = LIFE_V, t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    lifeFrame(from + (target - from) * e);
+    if (p < 1) LIFE_TWEEN = requestAnimationFrame(step);
+  };
+  LIFE_TWEEN = requestAnimationFrame(step);
+}
+let LIFE_PLAY = null;
+function stopLifePlay() {
+  if (LIFE_PLAY) { clearInterval(LIFE_PLAY); LIFE_PLAY = null; $("#life-play").textContent = "▶ Play life"; }
+}
+function initLife() {
+  const names = META.stages, n = names.length;
+  $("#life-ticks").innerHTML = names.map((s, i) => `<button style="left:${(i / (n - 1)) * 100}%;color:${HEX[s]}" data-i="${i}">${s}</button>`).join("");
+  $$("#life-ticks button").forEach((b) => (b.onclick = () => { stopLifePlay(); lifeTo(+b.dataset.i); }));
+  $("#life-range").oninput = (e) => { stopLifePlay(); cancelAnimationFrame(LIFE_TWEEN); lifeFrame(+e.target.value); };
+  $("#life-play").onclick = () => {
+    if (LIFE_PLAY) return stopLifePlay();
+    $("#life-play").textContent = "❚❚ Pause";
+    if (LIFE_V >= n - 1) lifeFrame(0);
+    LIFE_PLAY = setInterval(() => {
+      if (LIFE_V >= n - 1) return stopLifePlay();
+      lifeFrame(Math.min(n - 1, LIFE_V + 0.012));
+    }, 16);
+  };
+  lifeFrame(0);
+}
 function exGo(i, first) {
   if (!viewers.ex) { exIdx = i; return; }
   const back = i < exIdx; exIdx = i;
   const s = META.stages[i], info = META.stage_info[s], [col, soft] = PHASE_STYLE[s];
   exSet(s, +$("#ex-size").value);
+  if ($("#life-range")) lifeFrame(i);
   $("#ex-badge").textContent = `${s} · ${SHORT_PHASE[s]}`; $("#ex-badge").style.color = HEX[s];
   $("#ex-phase").textContent = info.phase; $("#ex-phase").style.color = col; $("#ex-phase").style.background = soft; $("#ex-phase").style.borderColor = "transparent";
   $("#ex-title").textContent = s; $("#ex-title").style.color = HEX[s];
