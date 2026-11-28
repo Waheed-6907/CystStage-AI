@@ -65,8 +65,12 @@ def _clean_case(raw):
 def _run(body: AssessIn):
     if body.mode == "text":
         case, evidence, engine_used = extract(body.text, use_llm=body.use_llm)
-    else:
-        case, evidence, engine_used = _clean_case(body.case), {}, "checklist"
+        return case, evidence, engine_used, assess(case, body.image_quality, body.image_pred)
+    if body.mode == "image":
+        # a scan with no written report: the image model gives the stage
+        case, evidence, engine_used = _clean_case({}), {}, "image"
+        return case, evidence, engine_used, assess(case, body.image_quality, body.image_pred, image_only=True)
+    case, evidence, engine_used = _clean_case(body.case), {}, "checklist"
     return case, evidence, engine_used, assess(case, body.image_quality, body.image_pred)
 
 

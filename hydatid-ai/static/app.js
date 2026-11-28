@@ -400,13 +400,9 @@ async function runImageJudge() {
       <div><span class="small muted">Level</span><b style="color:${col}">${esc(phase)}</b></div>
       <div><span class="small muted">Confidence</span><b>${(r.prob * 100).toFixed(0)}%</b></div></div>`);
     // no typed report yet: the report box gets a clearly labelled draft from the image result
+    // no written report: analyse the scan on its own, using the image model's stage
+    if (!$("#report").value.trim()) { analyse(); }
     const rep = $("#report");
-    if (!rep.value.trim()) {
-      const top2 = Object.entries(r.probs).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => k + " " + (v * 100).toFixed(0) + "%").join(", ");
-      rep.value = "[Auto-filled from the CT image by Image AI. Not a radiologist's report.] Image judged as " + r.stage + " (" + (info.name || r.stage) + ", " + phase + ") with " + (r.prob * 100).toFixed(0) + "% confidence. Top estimates: " + top2 + ". Confirm the findings from the scan report before treating.";
-      rep.dataset.auto = "1";
-      toast("Report box filled from the CT image (draft)");
-    }
     $$("#img-judge .ij-sw button").forEach((b) => (b.onclick = () => {
       $$("#img-judge .ij-sw button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
       $("#preview").src = b.dataset.v === "heat" ? r.heatmap : IMAGE;
@@ -467,11 +463,11 @@ async function loadRecords() {
 /* ---- analyse + render ---- */
 let busy = 0;
 async function analyse() {
-  if (MODE === "text" && !$("#report").value.trim()) return toast("Paste a report, dictate one, or pick a sample first");
+  if (MODE === "text" && !$("#report").value.trim() && !IMGPRED) return toast("Paste a report, dictate one, or pick a sample first");
   const btn = $("#analyze"); btn.disabled = true; btn.textContent = "Analysing…";
   const my = ++busy;
   try {
-    const data = await getJSON("/api/assess", payload());
+    const data = await getJSON("/api/assess", MODE === "text" && !$("#report").value.trim() ? { mode: "image", image_quality: QUALITY ? { score: QUALITY.score, issues: QUALITY.issues } : null, image_pred: { stage: IMGPRED.stage, prob: IMGPRED.prob } } : payload());
     if (my !== busy) return;
     LAST = data; SAVED_CODE = null; render(data);
     persistAnalysis(data);
@@ -543,7 +539,7 @@ function render({ case: c, evidence, engine, result: r }) {
   if (!items.length) items.push(`<li>No pathognomonic sign reported, so the lesion stays <b>CL</b> (unconfirmed).</li>`);
   r.ml_reasons.forEach(([k, v]) => items.push(`<li class="w">Model weight · ${esc(L[k] || k)} <b>${v > 0 ? "+" : ""}${v.toFixed(2)}</b></li>`));
   $("#evidence").innerHTML = items.join("");
-  $("#engine").textContent = engine === "checklist" ? "Findings entered by clinician" : `Report read by: ${engine === "llm" ? "LLM extractor" : "keyword extractor (offline)"}`;
+  $("#engine").textContent = engine === "checklist" ? "Findings entered by clinician" : engine === "image" ? "No report written: stage read from the CT image by Image AI" : `Report read by: ${engine === "llm" ? "LLM extractor" : "keyword extractor (offline)"}`;
 
   // highlighted report
   if (MODE === "text") {

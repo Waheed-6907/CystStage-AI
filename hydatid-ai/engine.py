@@ -93,10 +93,13 @@ def passport(case):
     }
 
 
-def assess(case, image_quality=None, image_pred=None):
+def assess(case, image_quality=None, image_pred=None, image_only=False):
     rule = rules.judge(case)
     probs = model.predict(case)
     stage = rule["stage"]
+    # no report text: the image model decides the stage, and the rules only list what is still missing
+    if image_only and image_pred and image_pred.get("stage"):
+        stage = "CE3a" if image_pred["stage"] == "CE3" else image_pred["stage"]
 
     ml_stage, ml_prob = None, None
     if probs:
