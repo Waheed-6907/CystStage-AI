@@ -809,3 +809,25 @@ body[data-role="doctor"] .patient-only{display:none !important}
 @media (max-width:1100px){.dash-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}.views{padding:16px 14px 22px}}
+/* every grid child may shrink, so nothing runs past the screen edge */
+[class*="grid"]>*,.whatif>*,.graph-wrap>*,.layout>*,.explorer>*,.twin-grid>*,.stl>*,.share-grid>*,.hero>*,.flow>*{min-width:0}
+.graph-wrap canvas,.whatif canvas{max-width:100%}
+/* records: wide tables scroll inside their card instead of spilling out */
+.rec-card{overflow:hidden;padding:0}
+.rec-out{overflow:auto;max-height:70vh;-webkit-overflow-scrolling:touch}
+.rec-out table{min-width:100%}
+.rec-out th{position:sticky;top:0;background:#F8FAFC;z-index:1}
+#view-records .row-between{flex-wrap:wrap;gap:12px}
+/* patient hero: a single text block spans the card (the ring + text layout keeps its two columns) */
+.pt-hero>div:only-child{grid-column:1/-1;max-width:760px}
+.pt-hero{border-radius:18px;padding:22px 24px}
+
+/* sign-in portals: brand panel and form slide in from opposite sides */
+.auth-visual{animation:slideFromLeft .8s cubic-bezier(.2,.8,.2,1) both}
+.auth-card{animation:slideFromRight .8s cubic-bezier(.2,.8,.2,1) .12s both}
+@keyframes slideFromLeft{from{opacity:0;transform:translate3d(-48px,0,0)}to{opacity:1;transform:none}}
+@keyframes slideFromRight{from{opacity:0;transform:translate3d(48px,0,0)}to{opacity:1;transform:none}}
+/* portal and profile pages use the same card rhythm */
+.auth-card .btn-lg,.auth-card .field input{transition:border-color .2s,box-shadow .2s,transform .18s}
+.auth-card .field input:focus{box-shadow:0 0 0 4px rgba(15,118,110,.14);border-color:#0F766E;outline:none}
+@media (prefers-reduced-motion:reduce){.auth-visual,.auth-card{animation:none !important}}
