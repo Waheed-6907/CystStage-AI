@@ -394,6 +394,19 @@ async function runImageJudge() {
       ${r.prob < 0.6 ? `<div class="ij-warn"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l10 18H2z M12 10v5 M12 18h.01'/></svg> Low confidence: ${r.stage} or ${r.second}? Get a specialist read.</div>` : ""}
       <div class="probs" style="border:0;padding:0">${bars}</div>
       <div class="ij-note">Heatmap (Grad-CAM) shows where the model looked. Engine: ${esc(r.model_used || "CNN")}, calibrated probabilities. Scored ${(r.test_accuracy * 100).toFixed(1)}% accuracy / ${r.test_macro_f1.toFixed(2)} macro-F1 on held-out test scans${r.cv ? ` (cross-validation ${(r.cv * 100).toFixed(1)}% ± ${(r.cv_std * 100).toFixed(1)}%)` : ""}. CE3a vs CE3b is separated by the report findings, not the image.</div>`;
+    // the cyst's type (WHO stage name) and level (active, transitional, inactive) from the image
+    const info = META.stage_info[r.stage === "CE3" ? "CE3a" : r.stage] || {};
+    box.insertAdjacentHTML("afterbegin", `<div class="ij-type"><div><span class="small muted">Cyst type</span><b>${esc(info.name || r.stage)}</b></div>
+      <div><span class="small muted">Level</span><b style="color:${col}">${esc(phase)}</b></div>
+      <div><span class="small muted">Confidence</span><b>${(r.prob * 100).toFixed(0)}%</b></div></div>`);
+    // no typed report yet: the report box gets a clearly labelled draft from the image result
+    const rep = $("#report");
+    if (!rep.value.trim()) {
+      const top2 = Object.entries(r.probs).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => k + " " + (v * 100).toFixed(0) + "%").join(", ");
+      rep.value = "[Auto-filled from the CT image by Image AI. Not a radiologist's report.] Image judged as " + r.stage + " (" + (info.name || r.stage) + ", " + phase + ") with " + (r.prob * 100).toFixed(0) + "% confidence. Top estimates: " + top2 + ". Confirm the findings from the scan report before treating.";
+      rep.dataset.auto = "1";
+      toast("Report box filled from the CT image (draft)");
+    }
     $$("#img-judge .ij-sw button").forEach((b) => (b.onclick = () => {
       $$("#img-judge .ij-sw button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
       $("#preview").src = b.dataset.v === "heat" ? r.heatmap : IMAGE;

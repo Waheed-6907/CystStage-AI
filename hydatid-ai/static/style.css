@@ -871,3 +871,8 @@ body[data-role="doctor"] .patient-only{display:none !important}
 
 /* line icons replace emoji across the app: one weight, one colour, sized to the text */
 .li-ico{width:1.1em;height:1.1em;vertical-align:-0.2em;display:inline-block;flex:none}
+
+/* scan result: cyst type and level */
+.ij-type{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.ij-type>div{background:var(--soft,#F8FAFC);border-radius:12px;padding:9px 11px;display:grid;gap:2px}
+.ij-type b{font-size:14px}
