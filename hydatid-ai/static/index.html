@@ -361,6 +361,8 @@
         <div class="card">
           <h2 class="card-title"><span class="ico">🧬</span>Cyst digital twin <span class="muted small" id="twin-sel"></span></h2>
           <div class="c3d xray twin-3d" id="twin-3d"><span class="c3d-stage" id="twin-badge">–</span><span class="c3d-hint">Model scales with measured size</span></div>
+          <div class="slice-ctl"><span class="small"><b>Scan slice</b> · drag to cut through the liver and find the cyst</span>
+            <input type="range" id="twin-slice" min="0" max="100" value="100" aria-label="Scan slice through the liver" /></div>
         </div>
         <div class="panel">
           <div class="card"><h2 class="card-title"><span class="ico">📈</span>Size and stage over time</h2><div class="chart" id="chart"></div></div>

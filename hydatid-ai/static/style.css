@@ -749,3 +749,7 @@ body[data-role="doctor"] .patient-only{display:none !important}
 .sono-chips span{font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.03em;color:#cffafe;padding:7px 10px;border-radius:8px;background:rgba(6,16,31,.7);border:1px solid rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.25);animation:sonoChip .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes sonoChip{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sono-scan,.sono-chips span{animation:none}}
+
+/* ---------- digital twin: scan slicer ---------- */
+.slice-ctl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.slice-ctl input[type=range]{width:100%;accent-color:#0F766E}

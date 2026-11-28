@@ -1,5 +1,4 @@
 import { createCystViewer } from "/static/cyst3d.js";
-import { createSonoViewer } from "/static/sono3d.js";
 import { createGraph } from "/static/graph3d.js";
 import { createBodyViewer } from "/static/xray.js";
 import { createAnatomyViewer, LOBE_NAME, SEG_NAME } from "/static/anatomy3d.js";
@@ -751,7 +750,8 @@ function exGo(i, first) {
 /* ============================ DIGITAL TWIN ============================ */
 let TWIN_PICK = null, TWIN = null;
 async function initTwin() {
-  viewers.twin = createSonoViewer($("#twin-3d"), { distance: 3.4 });
+  viewers.twin = createAnatomyViewer($("#twin-3d"), { distance: 4.4 });
+  $("#twin-slice").oninput = (e) => viewers.twin.setSlice(+e.target.value / 100);
   $("#twin-patient").onchange = (e) => openPatient(e.target.value);
   loadPatients();
 }
@@ -856,7 +856,7 @@ function renderPatientHead(ex) {
 function pickExam(i) {
   const e = TWIN.exams[i];
   $$("#timeline .tl-card").forEach((c) => c.classList.toggle("sel", +c.dataset.i === i));
-  viewers.twin.setStage(e.final_stage, e.case.size_cm);
+  viewers.twin.set({ organ: "liver", stage: e.final_stage, size: e.case.size_cm || 5, segment: "VII" });
   $("#twin-badge").textContent = `${e.final_stage} · ${e.date}`; $("#twin-badge").style.color = HEX[e.final_stage];
   $("#twin-sel").textContent = `exam ${i + 1} of ${TWIN.exams.length}`;
   const ch = $("#changes"); ch.innerHTML = e.changes.map((x) => `<li>${esc(x)}</li>`).join("");

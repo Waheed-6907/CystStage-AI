@@ -255,6 +255,7 @@ export function createAnatomyViewer(el, opts = {}) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.localClippingEnabled = true;
   el.appendChild(renderer.domElement);
   const overlay = document.createElement("div"); overlay.className = "anat-labels"; el.appendChild(overlay);
   const tag = document.createElement("div"); tag.className = "anat-tag"; overlay.appendChild(tag);
@@ -345,6 +346,35 @@ export function createAnatomyViewer(el, opts = {}) {
   const glbLobes = {}; let glbRoot = null, glbReady = false, lastArgs = null;
 
   const cystRoot = new THREE.Group(); scene.add(cystRoot);
+
+  // scan slicer: a plane that cuts through the liver and the cyst; p = 1 is intact, lower p cuts deeper
+  const slicePlane = new THREE.Plane(new THREE.Vector3(0.45, 0.2, 0.87).normalize(), 1.5);
+  const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4),
+    new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const scanEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.4, 2.4)),
+    new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.8 }));
+  scanPlane.add(scanEdge); scanPlane.visible = false; scene.add(scanPlane);
+  let sliceP = 1;
+  // the plane sweeps from outside the liver (p = 1) to the cyst (p = 0)
+  function slicePos() { return -1.5 + (slicePlane.normal.dot(target) + 1.5) * (1 - sliceP); }
+  function applySlice() {
+    slicePlane.constant = -slicePos();
+    const planes = sliceP >= 0.999 ? [] : [slicePlane];
+    const mats = [];
+    const take = (o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => mats.push(m)); };
+    liver.traverse(take); cystRoot.traverse(take);
+    mats.forEach((m) => {
+      if (m.userData.side0 === undefined) m.userData.side0 = m.side;
+      const side = planes.length ? THREE.DoubleSide : m.userData.side0; // cut open only while a slice is active
+      if (m.clippingPlanes !== planes || m.side !== side) { m.clippingPlanes = planes; m.side = side; m.needsUpdate = true; }
+    });
+    scanPlane.visible = sliceP < 0.999;
+    if (scanPlane.visible) {
+      const n = slicePlane.normal, at = n.clone().multiplyScalar(slicePos());
+      scanPlane.position.copy(at); scanPlane.lookAt(at.clone().add(n));
+    }
+  }
+  function setSlice(pv) { sliceP = Math.max(0, Math.min(1, pv)); applySlice(); }
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xfff1c2, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(glow);
 
@@ -420,6 +450,7 @@ export function createAnatomyViewer(el, opts = {}) {
     // drawn on top of the translucent lungs, so the cyst reads clearly inside the lobe
     cyst.traverse((o) => { if (o.isMesh) { o.renderOrder = 10; o.material.depthTest = false; o.material.needsUpdate = true; } });
     cystRoot.add(cyst);
+    applySlice();
     cystStage = stage; cystRadius = cystR;
   }
   const radiusFor = (cm) => Math.min(0.36, Math.max(0.08, (cm || 5) * 0.05));
@@ -499,5 +530,5 @@ export function createAnatomyViewer(el, opts = {}) {
     tag.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h - 16}px) translate(-50%, -100%)`;
     renderer.render(scene, camera);
   });
-  return { set, destroy: () => { renderer.setAnimationLoop(null); renderer.dispose(); el.innerHTML = ""; } };
+  return { set, setSlice, destroy: () => { renderer.setAnimationLoop(null); renderer.dispose(); el.innerHTML = ""; } };
 }
