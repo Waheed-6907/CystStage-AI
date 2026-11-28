@@ -5,7 +5,7 @@ import { OrbitControls } from "/static/vendor/OrbitControls.js";
 import { GLTFLoader } from "/static/vendor/GLTFLoader.js";
 
 // the whole male body (Visible Human, NIH): loaded once per page and shared by every panel
-const BODY_URL = "/static/models/3d-vh-m-united.glb";
+const BODY_URL = "/static/models/body-organs.glb"; // skin, bones and organs only (pruned from the full male body)
 let BODY_GLTF = null, BODY_LOADING = false; const BODY_WAITING = [];
 function loadBodyShared(cb) {
   if (BODY_GLTF) return cb(BODY_GLTF);
