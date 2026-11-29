@@ -117,33 +117,45 @@ export async function mountOrganHero(root, q, ctx) {
 
 /* ======================= PATIENT: "Your liver" (calm, light) ======================= */
 const PT_TXT = {
-  en: { show: "Show me where", where: "Where your cyst is", inside: "Look inside my cyst", back: "Back to body", tag: "Your cyst", note: "An illustration built from your report, not your actual scan.", seg: "Segment", noseg: "Segment not stated" },
-  hi: { show: "मुझे दिखाएँ कहाँ", where: "आपकी सिस्ट कहाँ है", inside: "मेरी सिस्ट के अंदर देखें", back: "शरीर पर वापस", tag: "आपकी सिस्ट", note: "यह आपकी रिपोर्ट से बना चित्र है, आपका असली स्कैन नहीं।", seg: "सेगमेंट", noseg: "सेगमेंट नहीं बताया गया" },
-  te: { show: "ఎక్కడ ఉందో చూపించు", where: "మీ సిస్ట్ ఎక్కడ ఉంది", inside: "నా సిస్ట్ లోపల చూడండి", back: "శరీరానికి తిరిగి", tag: "మీ సిస్ట్", note: "ఇది మీ రిపోర్ట్ ఆధారంగా చేసిన చిత్రం, మీ అసలు స్కాన్ కాదు.", seg: "సెగ్మెంట్", noseg: "సెగ్మెంట్ చెప్పలేదు" },
-  ur: { show: "مجھے دکھائیں کہاں", where: "آپ کا سسٹ کہاں ہے", inside: "میرے سسٹ کے اندر دیکھیں", back: "جسم پر واپس", tag: "آپ کا سسٹ", note: "یہ آپ کی رپورٹ سے بنی تصویر ہے، آپ کا اصل اسکین نہیں۔", seg: "سیگمنٹ", noseg: "سیگمنٹ نہیں بتایا گیا" },
+  en: { show: "Show me where", where: "Where your cyst is", inside: "Look inside my cyst", back: "Back to liver", tag: "Your cyst", note: "An illustration built from your report, not your actual scan.", seg: "Segment", noseg: "Segment not stated" },
+  hi: { show: "मुझे दिखाएँ कहाँ", where: "आपकी सिस्ट कहाँ है", inside: "मेरी सिस्ट के अंदर देखें", back: "लिवर पर वापस", tag: "आपकी सिस्ट", note: "यह आपकी रिपोर्ट से बना चित्र है, आपका असली स्कैन नहीं।", seg: "सेगमेंट", noseg: "सेगमेंट नहीं बताया गया" },
+  te: { show: "ఎక్కడ ఉందో చూపించు", where: "మీ సిస్ట్ ఎక్కడ ఉంది", inside: "నా సిస్ట్ లోపల చూడండి", back: "లివర్‌కు తిరిగి", tag: "మీ సిస్ట్", note: "ఇది మీ రిపోర్ట్ ఆధారంగా చేసిన చిత్రం, మీ అసలు స్కాన్ కాదు.", seg: "సెగ్మెంట్", noseg: "సెగ్మెంట్ చెప్పలేదు" },
+  ur: { show: "مجھے دکھائیں کہاں", where: "آپ کا سسٹ کہاں ہے", inside: "میرے سسٹ کے اندر دیکھیں", back: "جگر پر واپس", tag: "آپ کا سسٹ", note: "یہ آپ کی رپورٹ سے بنی تصویر ہے، آپ کا اصل اسکین نہیں۔", seg: "سیگمنٹ", noseg: "سیگمنٹ نہیں بتایا گیا" },
 };
 let ptCurrent = null;
-// the patient card uses the existing realistic body (NIH body + liver), zooming body -> organ -> cyst
+// patient home card: the drawn liver with their cyst in its segment (the full body lives in My Reports)
 export async function mountPatientOrgan(anchor, { stage, segment, size, name, plain, color, lang = "en", esc }) {
-  if (ptCurrent && ptCurrent.destroy) { try { ptCurrent.destroy(); } catch {} ptCurrent = null; }
+  if (ptCurrent) { try { (ptCurrent.dispose || ptCurrent.destroy).call(ptCurrent); } catch {} ptCurrent = null; }
   if (!webgl() || !stage) return false;
   const T = PT_TXT[lang] || PT_TXT.en, sg = seg(segment);
   const card = document.createElement("section");
   card.className = "pt-organ";
-  card.innerHTML = `<div class="po-stage c3d"></div>
+  card.innerHTML = `<div class="po-stage"></div>
     <div class="po-copy"><div class="po-k">${T.where} · ${sg ? `${T.seg} ${sg}` : T.noseg}</div>
       <h2 style="color:${color}">${esc(name || stage)}</h2><p>${esc(plain || "")}</p>
-      <button class="po-btn">${T.inside}</button><p class="po-note">${T.note}</p></div>`;
+      <button class="po-btn">${T.inside}</button><p class="po-note">${T.note}</p></div>
+    <svg class="oh-lines po-lines"></svg><div class="po-notes"></div>`;
   anchor.insertAdjacentElement("beforebegin", card);
-  const btn = card.querySelector(".po-btn");
+  const btn = card.querySelector(".po-btn"), notesEl = card.querySelector(".po-notes"), linesEl = card.querySelector(".po-lines");
   let inside = false;
   try {
-    const RB = await import("/static/realbody.js?v=21");
-    const view = RB.createRealBody(card.querySelector(".po-stage"), { distance: 4.6, stage, size: Number(size) || 6, organ: "liver", segment: sg || null });
-    btn.textContent = T.show; btn.onclick = () => view.tour(); // body -> liver -> cyst
-    ptCurrent = view;
+    const organ = createOrgan(card.querySelector(".po-stage"), {
+      onSelect(pt) { inside = !!pt; btn.textContent = inside ? T.back : T.inside; card.classList.toggle("in", inside); },
+      onNotes(list) {
+        if (!list.length) { notesEl.innerHTML = ""; linesEl.innerHTML = ""; return; }
+        const W = card.clientWidth;
+        const pl = list.map((n, i) => { let side = n.x < n.cx ? -1 : 1; if (side < 0 && n.x - 120 < 230) side = 1; else if (side > 0 && n.x + 120 > W - 230) side = -1; return { ...n, side, lx: Math.min(W - 30, Math.max(30, n.x + side * 110)), ly: n.y - 36 + i * 6 }; });
+        linesEl.setAttribute("viewBox", `0 0 ${W} ${card.clientHeight}`);
+        linesEl.innerHTML = pl.map((n) => `<circle cx="${n.x}" cy="${n.y}" r="3"/><polyline points="${n.x},${n.y} ${n.lx},${n.ly + 12}"/>`).join("");
+        notesEl.innerHTML = pl.map((n) => `<div class="po-note-tag" style="left:${n.lx}px;top:${n.ly}px;transform:translateX(${n.side < 0 ? "-100%" : "0"})">${esc(n.label)}</div>`).join("");
+      },
+    });
+    organ.setPatients([{ id: "me", stage, segment: sg, size: 16, review: true }]);
+    const fit = () => organ.setShift(card.clientWidth > 860 ? Math.round(card.clientWidth * 0.17) : 0); fit(); addEventListener("resize", fit);
+    btn.onclick = () => (inside ? organ.reset() : organ.select("me"));
+    ptCurrent = organ;
     return true;
-  } catch (e) { console.warn("patient body view off", e); card.remove(); return false; }
+  } catch (e) { console.warn("patient liver off", e); card.remove(); return false; }
 }
 
 function trackTag(host, tagEl, organ, id, visible, text) {

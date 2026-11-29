@@ -105,7 +105,7 @@ export async function renderDoctor(root, ctx) {
     </div>`;
   root.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
   root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openTwin(b.dataset.open)));
-  try { const OH = await import("/static/organ_home.js?v=22"); await OH.mountOrganHero(root.querySelector(".dash.doctor") || root, q, ctx); } catch (e) { console.warn("organ hero off", e); }
+  try { const OH = await import("/static/organ_home.js?v=23"); await OH.mountOrganHero(root.querySelector(".dash.doctor") || root, q, ctx); } catch (e) { console.warn("organ hero off", e); }
   if (my !== SEQ) return;
   await renderDoctorPatients(root, ctx, my);
   if (my === SEQ) wireMotion(root);
@@ -245,7 +245,7 @@ export async function renderPatient(root, ctx) {
       </div>
     </div>`;
   try {
-    const OH = await import("/static/organ_home.js?v=22"), hero = root.querySelector(".dash.patient .pt-hero");
+    const OH = await import("/static/organ_home.js?v=23"), hero = root.querySelector(".dash.patient .pt-hero");
     if (hero && my === SEQ && await OH.mountPatientOrgan(hero, { stage: st, segment: (last.case || {}).segment, size: (last.case || {}).size_cm,
       name: stageText(st, info).name, plain: stageText(st, info).plain, color: HEX[st], lang: LANG, esc })) hero.hidden = true;
   } catch (e) { console.warn("patient organ off", e); }

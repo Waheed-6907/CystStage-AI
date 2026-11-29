@@ -5,7 +5,7 @@ import { createAnatomyViewer, LOBE_NAME, SEG_NAME } from "/static/anatomy3d.js?v
 import { createRealBody } from "/static/realbody.js?v=21";
 import { startInbox } from "/static/inbox.js";
 import * as S from "/static/store.js";
-import { renderDoctor, renderPatient } from "/static/dashboard.js?v=22";
+import { renderDoctor, renderPatient } from "/static/dashboard.js?v=23";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -684,7 +684,7 @@ function initExplorer() {
   // new engine (real liver + stage model); falls back to the anatomy viewer if it can't start
   { const q = []; let real = null;
     viewers.ex = { set: (o) => (real ? real.set(o) : q.push(o)) };
-    import("/static/organ_home.js?v=22").then((M) => { real = M.createStageViewer($("#ex-3d")); if (!real) throw new Error("no webgl"); q.splice(0).forEach((o) => real.set(o)); })
+    import("/static/organ_home.js?v=23").then((M) => { real = M.createStageViewer($("#ex-3d")); if (!real) throw new Error("no webgl"); q.splice(0).forEach((o) => real.set(o)); })
       .catch((e) => { console.warn("stage viewer fallback", e); real = createAnatomyViewer($("#ex-3d"), { distance: 4.4 }); q.splice(0).forEach((o) => real.set(o)); }); }
   initLife();
   $("#ex-xray").closest(".toggle").hidden = true;
