@@ -1,0 +1,96 @@
+/* =========================================================
+   Minimal theme — loads after style.css.
+   Neutral palette, one accent, flat surfaces, no gradients,
+   glows or decorative motion. Remove the <link> to undo.
+   ========================================================= */
+:root{
+  --bg:#FAFAF9; --card:#FFFFFF; --ink:#18181B; --muted:#71717A; --line:#E7E5E4;
+  --teal:#0F766E; --teal-2:#0F766E; --teal-soft:#F4F4F5; --violet:#18181B;
+  --radius:12px; --shadow:none;
+}
+body{background:var(--bg);color:var(--ink);font-size:14.5px;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+h1,h2,h3{letter-spacing:-.025em;font-weight:600}
+
+/* motion: quick fades only */
+.view.in-right,.view.in-left{animation:mFade .25s ease both}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+.reveal{opacity:1!important;transform:none!important}
+.stagger>*,.slide-up{animation:mFade .3s ease both!important}
+#scroll-progress{display:none!important}
+
+/* top bar */
+.topbar{background:rgba(250,250,249,.85);border-bottom:1px solid var(--line);padding:10px 28px}
+.logo{background:var(--ink)!important;box-shadow:none!important;border-radius:9px;width:32px;height:32px}
+.logo svg{animation:none!important;width:20px;height:20px}
+.brand-name{font-weight:600;font-size:16px}.brand-name span{color:var(--ink)}
+.brand-sub{font-size:11px}
+.nav{background:none;padding:0;gap:0}
+.nav .pill{display:none!important}
+.nav button{border-radius:0;padding:8px 12px;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent}
+.nav button:hover{color:var(--ink)}
+.nav button.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.badge,.badge-warn,.badge-off{background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important;font-weight:500;border-radius:6px}
+.user-chip .avatar{background:var(--ink)!important}
+
+/* surfaces */
+.card,.kpi,.feature,.modal,.tx{box-shadow:none!important;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)!important}
+.card:hover,.kpi:hover,.feature:hover,.dash .card:hover{transform:none!important;box-shadow:none!important;border-color:#D6D3D1}
+.kpi::after,.kpi::before{display:none!important}
+.card-title .ico{background:none;color:var(--muted);width:auto;height:auto}
+.feature .fi{display:none}
+.modal{box-shadow:0 20px 50px rgba(0,0,0,.12)!important}
+
+/* type accents: no gradient text */
+.hero-home h1 em,.auth-tag h1 em{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--teal)!important}
+.hero-home h1{font-weight:600;letter-spacing:-.035em}
+
+/* buttons, chips, inputs */
+.btn{border-radius:8px;font-weight:500;box-shadow:none!important}
+.btn-primary{background:var(--ink)!important;color:#fff}
+.btn-primary:hover{background:#3F3F46!important}
+.btn-ghost{background:#fff;border:1px solid var(--line)}
+.btn-ghost:hover{border-color:#A8A29E;color:var(--ink)}
+.btn-lg{border-radius:9px}
+.chip{border-radius:6px;font-weight:500}
+.chip.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.field input,.field select,textarea{border-radius:8px;background:#fff}
+.field input:focus,.field select:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(24,24,27,.06)}
+
+/* small flourishes that read as "generated" */
+.tx{background:#fff!important}
+.rung.fired{background:#fff!important;box-shadow:none!important}
+.qr-front{background:#FAFAF9!important}
+.st.on{box-shadow:none!important;transform:none!important}
+.jstep.on{box-shadow:none!important}
+.toast{border-radius:8px}
+
+/* 3D / dark panels: keep, but flatter and calmer */
+.c3d{background:#F5F5F4!important}
+.c3d.xray,#twin-3d,.radar-wrap{background:#0C0C0E!important;box-shadow:none!important}
+.c3d.xray::after,.c3d.xray::before{display:none!important}
+.graph-3d{background:#F5F5F4!important;border-radius:var(--radius)}
+.monitor{background:#0C0C0E;border-radius:16px;box-shadow:none}
+
+/* the digital-twin "life" panel: drop the neon */
+#life{background:#0C0C0E!important;border:1px solid #27272A!important}
+#life::before,#life::after{display:none!important}
+#life .eyebrow{color:#A1A1AA!important;text-shadow:none!important;letter-spacing:.12em}
+#life .card-h{color:#FAFAFA!important;text-shadow:none!important}
+#life-play{background:#FAFAFA!important;color:#0C0C0E!important;box-shadow:none!important}
+.life-rail i{background:#FAFAFA!important;box-shadow:none!important}
+.life-rail i::after,.life-now::before,.life-feats li::after{display:none!important}
+.life-ticks button{color:#A1A1AA!important;text-shadow:none!important}
+.life-ticks button.on{color:#FAFAFA!important;background:transparent!important;text-shadow:none!important;transform:translateX(-50%)!important;animation:none!important}
+.life-now{background:#18181B!important;border:1px solid #27272A!important;box-shadow:none!important}
+.life-now b{text-shadow:none!important;animation:none!important}
+.life-feats li{background:#18181B!important;border:1px solid #27272A!important;border-left:2px solid #FAFAFA!important;color:#E4E4E7!important}
+#life-range::-webkit-slider-thumb{background:#FAFAFA!important;border:0!important;box-shadow:none!important}
+
+/* dashboard details */
+.eyebrow{background:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-weight:500;letter-spacing:.02em}
+.kpi-ico{background:none!important;color:var(--muted)!important;padding:0!important;width:auto!important;height:auto!important}
+.kpi{border-color:var(--line)!important}
+.stg-pill{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line);font-weight:600;border-radius:5px}
+.pri{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:5px;font-weight:500}
+.pri::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#D97706;margin-right:6px;vertical-align:1px}
+a.btn{text-decoration:none}
