@@ -413,7 +413,15 @@ async function runImageJudge() {
       $$("#img-judge .ij-sw button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
       $("#preview").src = b.dataset.v === "heat" ? r.heatmap : IMAGE;
     }));
-  } catch (e) { box.innerHTML = `<div class="ij-warn">${esc(e.message)}</div>`; }
+  } catch (e) {
+    box.innerHTML = `<div class="ij-warn">${esc(e.message)}</div>`;
+    if (/medical scan/.test(e.message)) {   // not a scan: give no answer anywhere
+      IMGPRED = null; LAST = null;
+      const res = $("#results"); if (res) res.hidden = true;
+      const rep = $("#report"); if (rep && rep.dataset.auto === "1") { rep.value = ""; rep.dataset.auto = "0"; }
+      toast("Not a CT scan. CystStage AI gives no stage for this image.");
+    }
+  }
 }
 
 /* ---- v2: every feature writes its record to Supabase (no-op in demo mode) ---- */

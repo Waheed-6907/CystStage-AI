@@ -198,8 +198,8 @@ def scan_gate(raw):
     hsv = np.asarray(im.convert("HSV"), dtype=float)
     saturated = float(((hsv[..., 1] > 70) & (hsv[..., 2] > 50)).mean())
     if saturated > 0.06 or colourful > 15:
-        return ("This doesn't look like a medical scan (it is a colour image: %d%% strongly coloured pixels). "
-                "The image AI only stages CT or ultrasound scans, so it did not give a stage." % round(saturated * 100))
+        return ("This doesn't look like a medical scan. CystStage AI only reads CT scans, "
+                "so it gives no stage for this image.")
     return None
 
 
