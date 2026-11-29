@@ -37,6 +37,7 @@ document.addEventListener("click", (e) => {
 
 /* ============================ DOCTOR ============================ */
 export async function renderDoctor(root, ctx) {
+  document.body.classList.remove("pt-dark");
   const { esc, HEX, go, openTwin, profile } = ctx;
   // the patient assistant belongs to the patient home only
   document.getElementById("chat-fab")?.remove(); document.getElementById("chat-panel")?.remove();
@@ -104,6 +105,8 @@ export async function renderDoctor(root, ctx) {
     </div>`;
   root.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
   root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openTwin(b.dataset.open)));
+  try { const OH = await import("/static/organ_home.js?v=11"); await OH.mountOrganHero(root.querySelector(".dash.doctor") || root, q, ctx); } catch (e) { console.warn("organ hero off", e); }
+  if (my !== SEQ) return;
   await renderDoctorPatients(root, ctx, my);
   if (my === SEQ) wireMotion(root);
 }
@@ -148,6 +151,7 @@ function wireMotion(root) {
 /* ============================ PATIENT ============================ */
 export async function renderPatient(root, ctx) {
   PATIENT_CTX = ctx;
+  document.body.classList.add("pt-dark");
   mountPatientChat(root);
   const { esc, META, HEX, SHORT_PHASE, go, profile } = ctx;
   loading(root);
@@ -204,15 +208,15 @@ export async function renderPatient(root, ctx) {
         </div>
       </div>
 
-      <div class="card">
+      <div class="card slim-journey">
         <h3 class="card-h">${t("journey")}</h3>
         <div class="journey">${ORDER.map((s, i) => `<div class="jstep ${s === st ? "on" : i < idx ? "past" : ""}"
           style="${s === st ? `background:${HEX[s]}` : ""}">${s}<span class="jsub">${esc(SHORT_PHASE[s] || "")}</span></div>`).join("")}</div>
         <p class="small muted" style="margin:10px 0 0">${t("journey_help")}</p>
       </div>
 
-      <div class="dash-grid">
-        <div class="card">
+      <div class="${exams.length > 1 ? "dash-grid" : "pt-single"}">
+        ${exams.length > 1 ? `<div class="card">
           <h3 class="card-h">${t("what_changed")}</h3>
           ${(last.changes || []).map((c) => `<p class="small" style="margin:6px 0">• ${esc(c)}</p>`).join("")}
           <h3 class="card-h" style="margin-top:14px">${t("exam_history")}</h3>
@@ -220,8 +224,8 @@ export async function renderPatient(root, ctx) {
             <span class="small muted">${fmt(e.date)}</span>
             <span class="stg-pill" style="background:${HEX[e.final_stage]}">${esc(e.final_stage)}</span>
             <span class="small">${(e.changes || []).map(esc).join(" · ")}</span></div>`).join("")}</div>
-        </div>
-        <div class="card">
+        </div>` : ""}
+        <div class="card next-card">
           <h3 class="card-h">${t("may_consider")}</h3>
           <div class="treatments">${(tx.options || []).map((o, i) => `<div class="tx ${i === 0 ? "first" : ""}"><span class="n">${i + 1}</span><span>${esc(o)}</span></div>`).join("")}</div>
           <p class="small muted">${esc(tx.reason || "")} Your doctor decides the right option for you.</p>
@@ -240,9 +244,32 @@ export async function renderPatient(root, ctx) {
         </div>` : `<p class="muted small">${t("no_files")}</p>`}
       </div>
     </div>`;
+  try {
+    const OH = await import("/static/organ_home.js?v=11"), hero = root.querySelector(".dash.patient .pt-hero");
+    if (hero && my === SEQ && OH.mountPatientOrgan(hero, { stage: st, segment: (last.case || {}).segment, size: (last.case || {}).size_cm,
+      name: stageText(st, info).name, plain: stageText(st, info).plain, color: HEX[st], lang: LANG, esc })) hero.hidden = true;
+  } catch (e) { console.warn("patient organ off", e); }
   await renderCareAndMap(root, ctx, last, st, tx, my);
   await renderMyPass(root, my);
   await renderPatientFeatures(root, ctx, my);
+  if (my === SEQ) slimPatient(root);
+}
+
+// keep the patient home short: map and QR live behind two buttons
+function slimPatient(root) {
+  const dash = root.querySelector(".dash.patient"); if (!dash || dash.querySelector(".pt-actions")) return;
+  const care = root.querySelector(".care-grid"), pass = root.querySelector("#mypass");
+  const bar = document.createElement("div"); bar.className = "pt-actions";
+  bar.innerHTML = `${pass ? `<button class="btn" data-d="share">Share my report (QR)</button>` : ""}${care ? `<button class="btn" data-d="map">Find a hospital</button>` : ""}`;
+  const files = [...dash.querySelectorAll(".card")].pop();
+  (files || dash).insertAdjacentElement("afterend", bar);
+  const drawer = (el, key) => { if (!el) return; el.classList.add("pt-drawer"); el.hidden = true; el.dataset.drawer = key; bar.insertAdjacentElement("afterend", el); };
+  drawer(care, "map"); drawer(pass, "share");
+  bar.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
+    root.querySelectorAll(".pt-drawer").forEach((d) => { const on = d.dataset.drawer === b.dataset.d && d.hidden; d.hidden = !on; });
+    bar.querySelectorAll("[data-d]").forEach((x) => x.classList.toggle("on", x.dataset.d === b.dataset.d && !root.querySelector(`.pt-drawer[data-drawer="${b.dataset.d}"]`).hidden));
+    window.dispatchEvent(new Event("resize"));
+  }));
 }
 
 /* ============================ POINT 2: CARE TEAM + HOSPITAL MAP (patient) ============================ */

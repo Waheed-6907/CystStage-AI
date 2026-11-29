@@ -246,3 +246,4 @@ export function createCystViewer(el, opts = {}) {
   });
   return { setStage, setSize, setNotes, setXray, controls };
 }
+export { buildStage };

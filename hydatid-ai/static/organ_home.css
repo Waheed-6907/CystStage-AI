@@ -1,0 +1,106 @@
+/* Living Organ hero (doctor home). Everything scoped under .organ-hero */
+.organ-hero{--oi:#EDEFF2;--om:#8A94A0;--ol:rgba(255,255,255,.09);position:relative;height:640px;margin:0 0 22px;border-radius:22px;overflow:hidden;background:#05070A;color:var(--oi);font-family:Inter,system-ui,sans-serif;isolation:isolate}
+.organ-hero .oh-stage{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.organ-hero .oh-stage.loaded{opacity:1}
+.organ-hero .oh-stage canvas{display:block;cursor:grab}
+.organ-hero .oh-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 45% 45%,transparent 45%,rgba(0,0,0,.7) 100%)}
+.organ-hero .oh-hello{position:absolute;left:30px;top:30px;max-width:380px;z-index:3;transition:opacity .6s,transform .6s}
+.organ-hero .oh-k{font:500 11px/1 'JetBrains Mono',ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--om)}
+.organ-hero h2{font-size:40px;line-height:1.04;letter-spacing:-.035em;font-weight:500;margin:12px 0 8px;color:var(--oi)}
+.organ-hero h2 em{font-style:normal;color:#FF5A4E}
+.organ-hero .oh-hello p{color:var(--om);margin:0;font-size:13.5px}
+.organ-hero .oh-legend{position:absolute;left:30px;top:250px;display:flex;flex-direction:column;gap:8px;font:12px 'JetBrains Mono',ui-monospace,monospace;z-index:3;transition:opacity .6s}
+.organ-hero .oh-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:currentColor;box-shadow:0 0 10px currentColor}
+.organ-hero .oh-stats{position:absolute;left:30px;bottom:28px;display:flex;gap:30px;z-index:3;transition:opacity .6s}
+.organ-hero .oh-stats div{display:flex;flex-direction:column}.organ-hero .oh-stats b{font-size:30px;font-weight:500;letter-spacing:-.03em}
+.organ-hero .oh-stats span{font:500 10.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;color:var(--om);text-transform:uppercase}
+.organ-hero .oh-tour{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.06);border:1px solid var(--ol);color:var(--oi);border-radius:999px;padding:9px 16px;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);transition:background .2s,opacity .6s}
+.organ-hero .oh-tour:hover{background:rgba(255,255,255,.12)}
+.organ-hero .oh-tour kbd{font:11px 'JetBrains Mono',monospace;border:1px solid var(--ol);border-radius:4px;padding:1px 5px;margin-left:6px;color:var(--om)}
+.organ-hero.focus .oh-hello,.organ-hero.focus .oh-legend,.organ-hero.focus .oh-stats,.organ-hero.focus .oh-tour{opacity:0;pointer-events:none}
+.organ-hero .oh-rail{position:absolute;right:16px;top:16px;bottom:16px;width:320px;z-index:4;background:rgba(14,18,24,.55);backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--ol);border-radius:16px;padding:16px 8px 8px;display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.organ-hero .oh-rail.away{transform:translateX(30px);opacity:0;pointer-events:none}
+.organ-hero .oh-rail h4{margin:0 12px 6px;font:500 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--om);display:flex;justify-content:space-between}
+.organ-hero .oh-rows{overflow:auto}
+.organ-hero .oh-row{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:11px;cursor:pointer;transition:background .2s}
+.organ-hero .oh-row:hover,.organ-hero .oh-row.hl{background:rgba(255,255,255,.07)}
+.organ-hero .oh-row i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.organ-hero .oh-row .n{font-weight:500;font-size:13.5px}.organ-hero .oh-row .s{font-size:11.5px;color:var(--om)}
+.organ-hero .oh-row .rv{margin-left:7px;font:500 10px 'JetBrains Mono',monospace;color:#FFB020;letter-spacing:.06em}
+.organ-hero .oh-row .st{font:500 11.5px 'JetBrains Mono',monospace;padding:3px 7px;border-radius:6px;border:1px solid var(--ol)}
+.organ-hero .oh-tag{position:absolute;z-index:5;pointer-events:none;transform:translate(16px,-50%);background:rgba(8,10,14,.88);border:1px solid var(--ol);border-radius:9px;padding:7px 10px;font-size:12px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.organ-hero .oh-tag.on{opacity:1}
+.organ-hero .oh-panel{position:absolute;right:16px;top:16px;width:380px;z-index:5;background:rgba(10,13,18,.74);backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--ol);border-radius:18px;padding:22px;transform:translateX(420px);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1) .25s,opacity .5s .25s}
+.organ-hero .oh-panel.on{transform:none;opacity:1}
+.organ-hero .oh-panel .back{font:12px 'JetBrains Mono',monospace;color:var(--om);cursor:pointer;margin-bottom:14px}
+.organ-hero .oh-panel .back:hover{color:var(--oi)}
+.organ-hero .oh-panel .pid{font:12px 'JetBrains Mono',monospace;color:var(--om)}
+.organ-hero .oh-panel .big{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 2px}
+.organ-hero .oh-panel .stg{font-size:78px;line-height:.9;letter-spacing:-.05em;font-weight:500}
+.organ-hero .oh-panel .ph{font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.organ-hero .oh-panel .cf{text-align:right}.organ-hero .oh-panel .cf span{display:block;font:10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--om);text-transform:uppercase}.organ-hero .oh-panel .cf b{font-size:22px;font-weight:500}
+.organ-hero .oh-panel .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;padding:12px 0;border-top:1px solid var(--ol);border-bottom:1px solid var(--ol)}
+.organ-hero .oh-panel .meta span{display:block;font:10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--om);text-transform:uppercase}.organ-hero .oh-panel .meta b{font-weight:500}
+.organ-hero .oh-panel .ev{list-style:none;padding:0;margin:0 0 14px}
+.organ-hero .oh-panel .ev li{padding:6px 0 6px 18px;position:relative;color:#C9CED6;font-size:13px}
+.organ-hero .oh-panel .ev li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:1px;background:currentColor}
+.organ-hero .oh-panel .ev q{color:var(--oi)}
+.organ-hero .oh-panel .none{color:var(--om);font-size:13px}
+.organ-hero .oh-panel .flag{font-size:12.5px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,176,32,.35);color:#FFD27A;margin-bottom:12px}
+.organ-hero .oh-panel .flag.red{border-color:rgba(255,90,78,.4);color:#FF9B93}
+.organ-hero .oh-panel .acts{display:flex;gap:8px;margin-top:4px}
+.organ-hero .oh-panel .acts button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--ol);background:transparent;color:var(--oi);font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.organ-hero .oh-panel .acts button.p{background:var(--oi);color:#05070A;border-color:var(--oi)}
+.organ-hero .oh-cap{position:absolute;left:50%;bottom:26px;transform:translate(-50%,10px);z-index:6;background:rgba(8,10,14,.85);border:1px solid var(--ol);border-radius:999px;padding:9px 16px;font-size:13px;opacity:0;transition:opacity .4s,transform .4s;white-space:nowrap}
+.organ-hero .oh-cap.on{opacity:1;transform:translate(-50%,0)}
+.organ-hero .oh-cap span{font:11px 'JetBrains Mono',monospace;color:var(--om);margin-right:8px}
+@media(max-width:900px){.organ-hero{height:560px}.organ-hero .oh-rail{display:none}.organ-hero .oh-panel{width:auto;left:16px}.organ-hero h2{font-size:30px}}
+
+.organ-hero .oh-lines{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+.organ-hero .oh-lines polyline{fill:none;stroke:rgba(237,239,242,.55);stroke-width:1}
+.organ-hero .oh-lines circle{fill:#EDEFF2}
+.organ-hero .oh-notes{position:absolute;inset:0;z-index:4;pointer-events:none}
+.organ-hero .oh-note{position:absolute;font:500 11.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:#EDEFF2;background:rgba(8,10,14,.72);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:5px 8px;white-space:nowrap}
+@keyframes ohNote{from{opacity:0}to{opacity:1}}
+
+/* ---- patient "Your liver" (dark, premium) ---- */
+.pt-organ{position:relative;height:460px;border-radius:22px;overflow:hidden;background:#05070A;border:1px solid #14181F;margin:0 0 18px;isolation:isolate;color:#EDEFF2}
+.pt-organ::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(110% 90% at 35% 50%,transparent 40%,rgba(0,0,0,.65) 100%)}
+.pt-organ .po-stage{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.pt-organ .po-stage.loaded{opacity:1}
+.pt-organ .po-stage canvas{display:block;cursor:grab}
+.pt-organ .po-copy{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:min(38%,400px);z-index:3;padding:26px 26px;border-radius:18px;background:rgba(12,15,20,.6);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.09)}
+.pt-organ .po-k{font:500 11px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8A94A0}
+.pt-organ h2{font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:500;margin:12px 0 10px}
+.pt-organ p{color:#B9C0C9;margin:0 0 18px;font-size:14.5px;line-height:1.6}
+.pt-organ .po-btn{border:0;background:#EDEFF2;color:#05070A;border-radius:999px;padding:11px 18px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
+.pt-organ .po-btn:hover{transform:translateY(-1px);background:#fff}
+.pt-organ .po-note{font-size:11.5px;color:#6B7480;margin:14px 0 0}
+.pt-organ .po-lines{z-index:4}.pt-organ .po-lines polyline{stroke:rgba(237,239,242,.55)}.pt-organ .po-lines circle{fill:#EDEFF2}
+.pt-organ .po-notes{position:absolute;inset:0;z-index:4;pointer-events:none}
+.pt-organ .po-note-tag{position:absolute;font:500 11.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.03em;color:#EDEFF2;background:rgba(8,10,14,.78);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:5px 8px;white-space:nowrap}
+[dir=rtl] .pt-organ .po-copy{right:auto;left:28px}
+@media(max-width:860px){.pt-organ{height:auto;min-height:560px}.pt-organ .po-stage{bottom:auto;height:320px}.pt-organ .po-copy{position:relative;top:auto;right:auto;transform:none;width:auto;margin:330px 16px 16px}}
+
+/* ---- slim patient home ---- */
+.dash.patient .slim-journey{padding:14px 18px}
+.dash.patient .slim-journey .card-h{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.dash.patient .slim-journey .journey{gap:4px}
+.dash.patient .slim-journey .jstep{padding:6px 4px;font-size:12px}
+.dash.patient .slim-journey .jsub{display:none}
+.dash.patient .slim-journey p{display:none}
+.dash.patient .pt-single{display:block}
+.dash.patient .pt-actions{display:flex;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
+.dash.patient .pt-actions .btn{border-radius:999px;padding:10px 16px}
+.dash.patient .pt-actions .btn.on{background:#0C0C0E;color:#fff}
+.dash.patient .pt-drawer{animation:ptDrawer .35s ease both}
+@keyframes ptDrawer{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* 3D Stages hero (new engine) */
+.sv-lines{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.sv-lines polyline{fill:none;stroke:rgba(237,239,242,.6);stroke-width:1}.sv-lines circle{fill:#EDEFF2}
+.sv-notes{position:absolute;inset:0;z-index:3;pointer-events:none}
+.sv-note{position:absolute;font:500 12px Inter,system-ui,sans-serif;color:#EDEFF2;background:rgba(8,10,14,.78);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:5px 9px;white-space:nowrap}
+.no-labels .sv-lines,.no-labels .sv-notes{display:none}
+#ex-3d{background:#05070A!important}
+#ex-3d .c3d-stage,#ex-3d .c3d-hint{z-index:4}

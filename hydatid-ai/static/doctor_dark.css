@@ -1,0 +1,151 @@
+/* Doctor workspace: "reading room". Dark, glass, mono labels; stage colours are the only colour.
+   Scoped to a signed-in doctor (the doctor dashboard exists in the page). */
+body:has(.dash.doctor){--dr-bg:#05070A;--dr-panel:rgba(16,20,27,.72);--dr-panel-2:rgba(255,255,255,.035);--dr-line:rgba(255,255,255,.08);
+  --dr-ink:#EDEFF2;--dr-soft:#B9C0C9;--dr-muted:#7C8794;--dr-acc:#FF5A4E;
+  --bg:#05070A;--card:#10141B;--ink:#EDEFF2;--muted:#7C8794;--line:rgba(255,255,255,.08);--teal:#EDEFF2;--teal-2:#EDEFF2;--teal-soft:rgba(255,255,255,.06);
+  background:var(--dr-bg)!important;color:var(--dr-ink)}
+body:has(.dash.doctor)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(50% 35% at 85% 0%,rgba(255,90,78,.07),transparent 70%),radial-gradient(45% 35% at 0% 100%,rgba(76,141,255,.06),transparent 70%)}
+
+/* chrome */
+body:has(.dash.doctor) .topbar{background:rgba(5,7,10,.78)!important;border-bottom:1px solid var(--dr-line)!important}
+body:has(.dash.doctor) .logo{background:var(--dr-ink)!important;color:#05070A!important;box-shadow:none!important;border-radius:8px}
+body:has(.dash.doctor) .logo svg{animation:none!important}
+body:has(.dash.doctor) .brand-name,body:has(.dash.doctor) .brand-name span{color:var(--dr-ink)!important}
+body:has(.dash.doctor) .brand-sub,body:has(.dash.doctor) .muted,body:has(.dash.doctor) .small.muted{color:var(--dr-muted)!important}
+body:has(.dash.doctor) .nav{background:none!important;padding:0!important}
+body:has(.dash.doctor) .nav .pill{display:none!important}
+body:has(.dash.doctor) .nav button{color:var(--dr-muted)!important;border-radius:0!important}
+body:has(.dash.doctor) .nav button:hover{color:var(--dr-ink)!important}
+body:has(.dash.doctor) .nav button.active{color:var(--dr-ink)!important;box-shadow:inset 0 -2px 0 var(--dr-ink)!important}
+body:has(.dash.doctor) .badge,body:has(.dash.doctor) .badge-warn,body:has(.dash.doctor) .badge-off{background:transparent!important;border:1px solid var(--dr-line)!important;color:var(--dr-muted)!important;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
+body:has(.dash.doctor) .user-chip{background:rgba(255,255,255,.04)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important}
+body:has(.dash.doctor) .user-chip *{color:var(--dr-ink)}
+body:has(.dash.doctor) .avatar{background:var(--dr-ink)!important;color:#05070A!important}
+
+/* panels */
+body:has(.dash.doctor) .card,body:has(.dash.doctor) .kpi,body:has(.dash.doctor) .panel,body:has(.dash.doctor) .modal{
+  background:var(--dr-panel)!important;border:1px solid var(--dr-line)!important;box-shadow:none!important;backdrop-filter:blur(14px);color:var(--dr-ink);border-radius:16px}
+body:has(.dash.doctor) .card:hover,body:has(.dash.doctor) .kpi:hover{transform:none!important;border-color:rgba(255,255,255,.14)!important}
+body:has(.dash.doctor) .kpi::before,body:has(.dash.doctor) .kpi::after{display:none!important}
+body:has(.dash.doctor) .card-title,body:has(.dash.doctor) .card-h,body:has(.dash.doctor) .section-title{font:500 11.5px 'JetBrains Mono',ui-monospace,monospace!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--dr-muted)!important}
+body:has(.dash.doctor) .card-title .ico,body:has(.dash.doctor) .kpi-ico{background:none!important;color:var(--dr-muted)!important}
+body:has(.dash.doctor) .eyebrow{background:none!important;border:0!important;padding:0!important;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--dr-muted)!important;text-transform:uppercase}
+body:has(.dash.doctor) h1,body:has(.dash.doctor) h2,body:has(.dash.doctor) h3{color:var(--dr-ink)}
+body:has(.dash.doctor) p,body:has(.dash.doctor) li{color:var(--dr-soft)}
+body:has(.dash.doctor) b,body:has(.dash.doctor) strong{color:var(--dr-ink)}
+
+/* KPIs: big numbers, quiet labels */
+body:has(.dash.doctor) .kpi-v{font-weight:500!important;letter-spacing:-.03em;color:var(--dr-ink)!important}
+body:has(.dash.doctor) .kpi-l{color:var(--dr-ink)!important}
+body:has(.dash.doctor) .kpi-s{color:var(--dr-muted)!important}
+body:has(.dash.doctor) .kpi.alert{border-color:rgba(255,176,32,.35)!important}
+body:has(.dash.doctor) .kpi.danger{border-color:rgba(255,90,78,.4)!important}
+
+/* tables */
+body:has(.dash.doctor) .dtable th{background:transparent!important;color:var(--dr-muted)!important;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;border-bottom:1px solid var(--dr-line)!important}
+body:has(.dash.doctor) .dtable td{border-bottom:1px solid var(--dr-line)!important;color:var(--dr-ink)}
+body:has(.dash.doctor) .dtable tr:hover td{background:rgba(255,255,255,.03)!important}
+body:has(.dash.doctor) .stg-pill{border-radius:6px!important;font-family:'JetBrains Mono',monospace;font-weight:500;color:#fff!important;border:0}
+body:has(.dash.doctor) .pri{background:transparent!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;font-family:'JetBrains Mono',monospace;font-size:11px}
+body:has(.dash.doctor) .mix-bar{background:rgba(255,255,255,.06)!important}
+
+/* inputs */
+body:has(.dash.doctor) .field,body:has(.dash.doctor) .field span{color:var(--dr-muted)!important}
+body:has(.dash.doctor) .field input,body:has(.dash.doctor) .field select,body:has(.dash.doctor) textarea,body:has(.dash.doctor) input[type=text],body:has(.dash.doctor) input[type=email],body:has(.dash.doctor) input[type=number]{
+  background:rgba(255,255,255,.04)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;border-radius:10px}
+body:has(.dash.doctor) .field input:focus,body:has(.dash.doctor) textarea:focus,body:has(.dash.doctor) .field select:focus{border-color:rgba(237,239,242,.4)!important;box-shadow:0 0 0 3px rgba(237,239,242,.06)!important}
+body:has(.dash.doctor) select option{background:#10141B;color:var(--dr-ink)}
+body:has(.dash.doctor) input[type=range]{accent-color:var(--dr-ink)}
+body:has(.dash.doctor) .toggle .track{background:rgba(255,255,255,.12)!important}
+body:has(.dash.doctor) .toggle input:checked+.track{background:var(--dr-ink)!important}
+
+/* buttons and chips */
+body:has(.dash.doctor) .btn{background:rgba(255,255,255,.05)!important;color:var(--dr-ink)!important;border:1px solid var(--dr-line)!important;box-shadow:none!important;border-radius:10px}
+body:has(.dash.doctor) .btn:hover{background:rgba(255,255,255,.1)!important}
+body:has(.dash.doctor) .btn-primary{background:var(--dr-ink)!important;color:#05070A!important;border-color:var(--dr-ink)!important}
+body:has(.dash.doctor) .btn-primary:hover{background:#fff!important}
+body:has(.dash.doctor) .chip,body:has(.dash.doctor) .seg-btn{background:rgba(255,255,255,.04)!important;border:1px solid var(--dr-line)!important;color:var(--dr-soft)!important;border-radius:8px}
+body:has(.dash.doctor) .chip.on,body:has(.dash.doctor) .seg-btn.on,body:has(.dash.doctor) .seg-btn.active{background:var(--dr-ink)!important;color:#05070A!important;border-color:var(--dr-ink)!important}
+body:has(.dash.doctor) .icon-btn{background:rgba(255,255,255,.05)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important}
+
+/* assessment result bits */
+body:has(.dash.doctor) .tx,body:has(.dash.doctor) .rung,body:has(.dash.doctor) .ex-signs>div,body:has(.dash.doctor) .empty-note{background:var(--dr-panel-2)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;box-shadow:none!important}
+body:has(.dash.doctor) .ring{background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0)!important}
+body:has(.dash.doctor) .ring>*{background:#0C1016!important;color:var(--dr-ink)}
+body:has(.dash.doctor) .c3d{background:#05070A!important}
+body:has(.dash.doctor) .graph-3d{background:#05070A!important}
+body:has(.dash.doctor) .toast{background:var(--dr-ink)!important;color:#05070A!important}
+body:has(.dash.doctor) a{color:var(--dr-ink)}
+body:has(.dash.doctor) footer,body:has(.dash.doctor) .footer{color:var(--dr-muted)!important}
+
+/* panels that were light in the old theme */
+body:has(.dash.doctor) .loc-picker,body:has(.dash.doctor) .drop,body:has(.dash.doctor) .fl-node,body:has(.dash.doctor) .ref-item,
+body:has(.dash.doctor) .qr-front,body:has(.dash.doctor) .qr-back,body:has(.dash.doctor) li.w,body:has(.dash.doctor) .tag,body:has(.dash.doctor) .ic,body:has(.dash.doctor) .d-ico{
+  background:rgba(255,255,255,.045)!important;border-color:var(--dr-line)!important;color:var(--dr-ink)!important;box-shadow:none!important}
+body:has(.dash.doctor) .seg{background:rgba(255,255,255,.05)!important;border:1px solid var(--dr-line)}
+body:has(.dash.doctor) .seg-btn{background:transparent!important;border:0!important;color:var(--dr-muted)!important}
+body:has(.dash.doctor) .seg-btn.on,body:has(.dash.doctor) .seg-btn.active{background:var(--dr-ink)!important;color:#05070A!important}
+/* self-doubt verdict: dark panel, coloured edge and title */
+body:has(.dash.doctor) .doubt{background:rgba(255,255,255,.04)!important;border:1px solid var(--dr-line)!important;border-left:3px solid #34D399!important;color:var(--dr-ink)!important}
+body:has(.dash.doctor) .doubt.caution{border-left-color:#FFB020!important}
+body:has(.dash.doctor) .doubt.review{border-left-color:#FF5A4E!important}
+body:has(.dash.doctor) .doubt *{color:var(--dr-soft)}
+body:has(.dash.doctor) .doubt b,body:has(.dash.doctor) .doubt strong,body:has(.dash.doctor) .doubt h3,body:has(.dash.doctor) .doubt h4{color:var(--dr-ink)!important}
+body:has(.dash.doctor) .doubt .d-ico{color:#34D399!important}
+body:has(.dash.doctor) .doubt.caution .d-ico{color:#FFB020!important}
+body:has(.dash.doctor) .doubt.review .d-ico{color:#FF5A4E!important}
+/* stage track, rule ladder signals, pills: tinted with their own stage colour */
+body:has(.dash.doctor) .st,body:has(.dash.doctor) .sg,body:has(.dash.doctor) .rsig{background:color-mix(in srgb,var(--col,#EDEFF2) 16%,transparent)!important;color:var(--col,var(--dr-soft))!important;border-color:color-mix(in srgb,var(--col,#EDEFF2) 35%,transparent)!important}
+body:has(.dash.doctor) .phase-pill{background:rgba(255,255,255,.07)!important;border:1px solid var(--dr-line)!important}
+body:has(.dash.doctor) .prob-bar{background:rgba(255,255,255,.07)!important}
+body:has(.dash.doctor) mark{background:rgba(255,176,32,.22)!important;color:var(--dr-ink)!important;border-radius:3px;padding:0 2px}
+body:has(.dash.doctor) .chip:not(.on){background:rgba(255,255,255,.04)!important;color:var(--dr-soft)!important}
+body:has(.dash.doctor) .evidence li{background:rgba(255,255,255,.045)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important}
+body:has(.dash.doctor) .evidence li *{color:inherit}
+body:has(.dash.doctor) .evidence li em,body:has(.dash.doctor) .evidence li i,body:has(.dash.doctor) .evidence li q{color:var(--dr-soft)!important}
+body:has(.dash.doctor) .ph-grid>div,body:has(.dash.doctor) .changes li,body:has(.dash.doctor) .verdict .vi,body:has(.dash.doctor) .illus{background:rgba(255,255,255,.045)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;box-shadow:none!important}
+body:has(.dash.doctor) .ph-grid>div *{color:inherit}
+body:has(.dash.doctor) .ph-grid>div span,body:has(.dash.doctor) .ph-grid>div small{color:var(--dr-muted)!important}
+body:has(.dash.doctor) .patient-head .stage-box,body:has(.dash.doctor) .patient-head [class*=current]{background:rgba(255,255,255,.04)!important}
+body:has(.dash.doctor) .anat-pill.on{background:var(--dr-ink)!important;color:#05070A!important}
+body:has(.dash.doctor) select{background:rgba(255,255,255,.04)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;border-radius:10px}
+body:has(.dash.doctor) .path-step{background:rgba(255,255,255,.045)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;box-shadow:none!important}
+body:has(.dash.doctor) .path-step *{color:inherit}
+body:has(.dash.doctor) .c3d-hint{background:rgba(8,10,14,.72)!important;color:var(--dr-soft)!important;border:1px solid var(--dr-line)}
+/* image-AI panels (seen once a scan is uploaded) */
+body:has(.dash.doctor) .ij-type>div,body:has(.dash.doctor) .ij-type>*{background:rgba(255,255,255,.045)!important;border:1px solid var(--dr-line)!important;color:var(--dr-ink)!important;box-shadow:none!important}
+body:has(.dash.doctor) .ij-type .small,body:has(.dash.doctor) .ij-type span{color:var(--dr-muted)!important}
+body:has(.dash.doctor) .ij-type b{color:var(--dr-ink)}
+body:has(.dash.doctor) .ij-sw button{background:rgba(255,255,255,.05)!important;border:1px solid var(--dr-line)!important;color:var(--dr-soft)!important;box-shadow:none!important;outline:0}
+body:has(.dash.doctor) .ij-sw button.on{background:var(--dr-ink)!important;color:#05070A!important;border-color:var(--dr-ink)!important}
+body:has(.dash.doctor) .drop,body:has(.dash.doctor) #drop{background:rgba(255,255,255,.03)!important;border-color:var(--dr-line)!important}
+
+/* "Learn more" drawer on the assessment result */
+.learn-more{margin:16px 0;border:1px solid var(--line,#E2E8F0);border-radius:16px;overflow:hidden}
+.learn-more>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 20px}
+.learn-more>summary::-webkit-details-marker{display:none}
+.learn-more .lm-t{font-weight:600;font-size:15px}
+.learn-more .lm-s{font-size:13px;color:var(--muted,#64748B)}
+.learn-more .lm-i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line,#E2E8F0);font-size:16px;transition:transform .3s}
+.learn-more[open] .lm-i{transform:rotate(45deg)}
+.learn-more .lm-body{padding:0 16px 16px;display:grid;gap:16px;animation:lmIn .35s ease both}
+@keyframes lmIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+body:has(.dash.doctor) .learn-more{background:rgba(16,20,27,.72);border-color:rgba(255,255,255,.08)}
+body:has(.dash.doctor) .learn-more>summary:hover{background:rgba(255,255,255,.03)}
+body:has(.dash.doctor) .learn-more .lm-t{color:#EDEFF2}
+body:has(.dash.doctor) .learn-more .lm-s{color:#7C8794}
+body:has(.dash.doctor) .learn-more .lm-i{border-color:rgba(255,255,255,.15);color:#EDEFF2}
+body:has(.dash.doctor) .learn-more .lm-body>.card,body:has(.dash.doctor) .learn-more .lm-body .grid2>.card{background:rgba(255,255,255,.025)!important}
+
+/* pop-ups on the doctor side */
+body:has(.dash.doctor) .nt{background:rgba(14,18,24,.92)!important;border:1px solid rgba(255,255,255,.12)!important;color:#EDEFF2!important;backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.5)!important;border-radius:14px!important}
+body:has(.dash.doctor) .nt-title{color:#EDEFF2!important}
+body:has(.dash.doctor) .nt-text{color:#B9C0C9!important}
+body:has(.dash.doctor) .nt-cta{color:#EDEFF2!important}
+body:has(.dash.doctor) .nt-ico{background:rgba(255,255,255,.06)!important;color:#FF5A4E!important}
+body:has(.dash.doctor) .nt-x{color:#7C8794!important;background:none!important}
+body:has(.dash.doctor) .nt-bar i{background:#EDEFF2!important}
+body:has(.dash.doctor) .am{background:#10141B!important;border:1px solid rgba(255,255,255,.1)!important;color:#EDEFF2!important}
+body:has(.dash.doctor) .am-title{color:#EDEFF2!important}body:has(.dash.doctor) .am-text{color:#B9C0C9!important}
+body:has(.dash.doctor) .am-btn{background:#EDEFF2!important;color:#05070A!important}

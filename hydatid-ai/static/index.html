@@ -7,6 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/organ_home.css?v=10" />
+  <link rel="stylesheet" href="/static/patient_dark.css?v=15" />
+  <link rel="stylesheet" href="/static/doctor_dark.css?v=15" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/minimal.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='white'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -217,20 +221,25 @@
               <div id="sign-ladder" class="ladder"></div>
             </div>
 
-            <div class="grid2">
-              <div class="card"><h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg></span>Confidence checks</h2><ul id="checks" class="checks"></ul><div id="probs" class="probs"></div></div>
-              <div class="card"><h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-5-5'/></svg></span>Why this stage</h2><ul id="evidence" class="evidence"></ul><div id="engine" class="muted small"></div></div>
-            </div>
-
             <div id="vs-card" class="card" hidden>
               <h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v18 M5 7h14 M5 7l-3 6h6z M19 7l-3 6h6z'/></svg></span>Second opinion: Doctor vs AI</h2>
               <div class="vs"><div class="side"><span>Doctor</span><b id="vs-doc">–</b></div><div class="mid" id="vs-mid">–</div><div class="side"><span>AI</span><b id="vs-ai">–</b></div></div>
               <div class="vs-detail" id="vs-detail"></div>
             </div>
 
+            <details class="learn-more" id="learn-more">
+              <summary><span class="lm-t">Learn more</span><span class="lm-s">How the AI decided: confidence checks, model weights, highlighted report, what could change this</span><span class="lm-i" aria-hidden="true">+</span></summary>
+              <div class="lm-body">
+            <div class="grid2">
+              <div class="card"><h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 6'/></svg></span>Confidence checks</h2><ul id="checks" class="checks"></ul><div id="probs" class="probs"></div></div>
+              <div class="card"><h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-5-5'/></svg></span>Why this stage</h2><ul id="evidence" class="evidence"></ul><div id="engine" class="muted small"></div></div>
+            </div>
+
             <div id="report-card" class="card"><h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4L19 9l-4-4L4 16z'/></svg></span>Report with supporting sentences highlighted</h2><div id="highlighted" class="highlighted"></div></div>
 
             <div id="uncertain-card" class="card card-amber"><h2 class="card-title"><span class="ico">?</span>What could change this</h2><ul id="differential" class="plain"></ul><div id="ask-for" class="ask"></div></div>
+              </div>
+            </details>
 
             <div class="card">
               <h2 class="card-title"><span class="ico"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M19 14c1.5-1.5 3-3.2 3-5.2A4.8 4.8 0 0 0 12 7a4.8 4.8 0 0 0-10 1.8c0 2 1.5 3.7 3 5.2L12 21z'/></svg></span>Management options <span class="muted small">for clinician review</span></h2>
@@ -429,6 +438,6 @@
 
   <footer class="foot small muted">CystStage AI · DATANYX'26 MED-02 · Team Decepticons — Decision support only. Outputs are experimental and must be confirmed by a qualified clinician.</footer>
   <div id="toast" class="toast" hidden></div>
-  <script type="module" src="/static/app.js"></script>
+  <script type="module" src="/static/app.js?v=11"></script>
 </body>
 </html>
