@@ -160,3 +160,5 @@ body:has(.dash.patient) .am-title{font:400 30px/1.15 'Instrument Serif',Georgia,
 body:has(.dash.patient) .am-text{color:#4A463D!important}
 body:has(.dash.patient) .am-btn{background:#15140F!important;color:#F6F3EC!important;border-radius:2px!important;box-shadow:none!important}
 body:has(.dash.patient) .nt{background:#FBF9F4!important;border:1px solid #D9D3C5!important;border-radius:4px!important;color:#15140F!important}
+/* a second heading inside one card (What changed + Exam history, May consider + Questions) sits in the content column, not on top of the first */
+body:has(.view.on .dash.patient) .card-h ~ .card-h{grid-column:2!important;grid-row:auto!important;margin:36px 0 10px!important}
