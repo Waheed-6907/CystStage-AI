@@ -940,3 +940,9 @@ html[dir="rtl"] .dash.patient .hist-row,html[dir="rtl"] .dash.patient .file{text
 
 .dash.patient{grid-template-columns:minmax(0,1fr)}
 .dash.patient>.lang-switch{justify-self:end;margin-left:0;max-width:100%;flex-wrap:wrap}
+
+/* reports: a fixed-height 3D card, columns aligned to the top, so no empty block forms under either column */
+#rep-detail{align-items:start}
+#rep-detail>.card:first-child{display:block}
+.rep-3d-box{flex:none;height:620px;min-height:0}
+@media(max-width:980px){.rep-3d-box{height:520px}}
