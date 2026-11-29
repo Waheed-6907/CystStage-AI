@@ -946,3 +946,10 @@ html[dir="rtl"] .dash.patient .hist-row,html[dir="rtl"] .dash.patient .file{text
 #rep-detail>.card:first-child{display:block}
 .rep-3d-box{flex:none;height:620px;min-height:0}
 @media(max-width:980px){.rep-3d-box{height:520px}}
+
+/* reports: related information under the report */
+#rep-related{margin-top:14px}
+.mini-bars{display:grid;gap:8px}
+.mb-row{display:grid;grid-template-columns:70px 1fr 28px;gap:10px;align-items:center;font-size:13px}
+.mb-row i{display:block;height:9px;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.mb-row span:last-child{text-align:right;font-weight:700}

@@ -1041,6 +1041,21 @@ async function openReport(i) {
   $$("#rep-list .tl-card").forEach((c) => c.classList.toggle("sel", +c.dataset.i === i));
   viewers.rep.setStage(st, r.findings && r.findings.size_cm);
   $("#rep-badge").textContent = `${st} · ${SHORT_PHASE[st]}`; $("#rep-badge").style.color = HEX[st];
+  // related: this patient's exams over time, and anonymised counts of the same stage in the records
+  const exams = REPORTS.filter((x) => x.patient_code === r.patient_code).sort((x, y) => String(x.exam_date).localeCompare(String(y.exam_date)));
+  const sameStage = REPORTS.filter((x) => (x.final_stage || x.ai_stage) === st).length;
+  const byStage = {};
+  REPORTS.forEach((x) => { const k = x.final_stage || x.ai_stage; byStage[k] = (byStage[k] || 0) + 1; });
+  $("#rep-related").innerHTML = `
+    <h2 class="card-title">Related</h2>
+    <h4 class="small" style="margin:8px 0 6px">This patient's exams (${exams.length})</h4>
+    <div class="hist">${exams.map((x) => `<div class="hist-row"><span class="small muted">${esc(String(x.exam_date || "–"))}</span>
+      <span class="stg-pill" style="background:${HEX[x.final_stage || x.ai_stage] || "#64748B"}">${esc(x.final_stage || x.ai_stage || "–")}</span>
+      <span class="small">${x.findings && x.findings.size_cm ? esc(x.findings.size_cm) + " cm" : "size not recorded"}</span></div>`).join("")}</div>
+    <h4 class="small" style="margin:14px 0 6px">Your records by stage</h4>
+    <div class="mini-bars">${Object.entries(byStage).map(([k, n]) => `<div class="mb-row"><span class="stg-pill" style="background:${HEX[k] || "#64748B"}">${esc(k)}</span>
+      <i style="width:${Math.round((n / REPORTS.length) * 100)}%;background:${HEX[k] || "#64748B"}"></i><span>${n}</span></div>`).join("")}</div>
+    <p class="small muted" style="margin-top:8px">${sameStage} of ${REPORTS.length} records are at ${esc(st)}. Counts only; no other patient's details are shown.</p>`;
   $("#rep-info").innerHTML = `<span class="eyebrow">${esc(info.phase)}</span><h2 style="margin:8px 0 2px;color:${HEX[st]}">${st} · ${esc(info.name)}</h2>
     <p style="font-size:16px;margin:8px 0">${esc(info.plain)}</p><div class="small"><b>What it means:</b> ${esc(info.means)}</div>
     ${r.note ? `<div class="small" style="margin-top:8px"><b>Doctor's note:</b> ${esc(r.note)}</div>` : ""}
