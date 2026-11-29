@@ -1,7 +1,7 @@
 // Patient-only assistant. It answers from the patient's own result and fixed, reviewed information.
 // It does not call an outside AI service, so it gives no advice beyond what is written here: every answer
 // points back to the doctor. Voice works in browsers that support speech recognition and speech output.
-import { LANG, setLang } from "/static/patient_lang.js";
+import { LANG, setLang, stageText } from "/static/patient_lang.js";
 
 const LOCALE = { en: "en-IN", hi: "hi-IN", te: "te-IN", ur: "ur-PK" };
 
@@ -95,9 +95,10 @@ function answer(question) {
   const st = CTX.stage;
   if (hit("help") || !q.trim()) return L.help;
   // questions about the cyst itself need a result; the rest do not
+  const name = st ? stageText(st, CTX.info || {}).name : "";
   if (hit("treatment")) return st ? L.treatment(CTX.options) : L.nostage;
-  if (hit("means")) return st ? `${L.stage(st, CTX.info && CTX.info.name)} ${L.means(CTX.info && CTX.info.means || "")}` : L.nostage;
-  if (hit("stage")) return st ? L.stage(st, CTX.info && CTX.info.name) : L.nostage;
+  if (hit("means")) return st ? `${L.stage(st, name)} ${L.means(CTX.info && CTX.info.means || "")}` : L.nostage;
+  if (hit("stage")) return st ? L.stage(st, name) : L.nostage;
   if (hit("next")) return L.next;
   if (hit("warn")) return L.warn;
   if (hit("doctor")) return L.doctor(CTX.doctor);
@@ -114,6 +115,9 @@ function speak(text) {
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = LOCALE[LANG] || "en-IN";
+  const voices = window.speechSynthesis.getVoices() || [];
+  const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()));
+  if (match) u.voice = match;
   u.rate = 0.95;
   window.speechSynthesis.speak(u);
 }

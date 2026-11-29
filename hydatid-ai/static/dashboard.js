@@ -3,7 +3,7 @@
 // Patients: a plain-language journey (where the cyst is, what changed, what to ask, their files).
 import * as S from "/static/store.js";
 import { mountMap } from "/static/map.js";
-import { t, setLang, LANGS, LANG } from "/static/patient_lang.js";
+import { t, tf, stageText, setLang, LANGS, LANG } from "/static/patient_lang.js";
 import { mountPatientChat, setChatData } from "/static/chat.js";
 
 const ORDER = ["CL", "CE1", "CE2", "CE3a", "CE3b", "CE4", "CE5"];
@@ -161,9 +161,9 @@ export async function renderPatient(root, ctx) {
     root.innerHTML = `
       <div class="dash patient">${langSwitch()}
         <div class="pt-hero card">
-          <div><span class="eyebrow">Patient portal</span><h2>Hello ${esc(first)}</h2>
+          <div><span class="eyebrow">Patient portal</span><h2>${t("hello")} ${esc(first)}</h2>
           <p>${t("no_result")}</p>
-          <p class="muted small">When it appears, you will see your stage in plain language, how it has changed over time, and your reports.</p></div>
+          <p class="muted small">${t("no_result_sub")}</p></div>
         </div>
         <div class="card"><h3 class="card-h">${t("questions")}</h3><ul class="ask">${t("questions_list").map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </div>`;
@@ -196,8 +196,8 @@ export async function renderPatient(root, ctx) {
         </div>
         <div>
           <span class="eyebrow">${t("result_sub")} · ${fmt(last.date)}</span>
-          <h2 style="margin:6px 0 4px;color:${HEX[st]}">${esc(info.name || st)}</h2>
-          <p style="font-size:16px;margin:6px 0">${esc(info.plain || "")}</p>
+          <h2 style="margin:6px 0 4px;color:${HEX[st]}">${esc(stageText(st, info).name)}</h2>
+          <p style="font-size:16px;margin:6px 0">${esc(stageText(st, info).plain)}</p>
           <p class="small"><b>What it means:</b> ${esc(info.means || "")}</p>
           ${prevStage && prevStage !== st ? `<p class="small" style="margin-top:8px"><b>${t("change_since")}:</b> ${esc(prevStage)} → ${esc(st)}</p>` : ""}
           <p class="small muted" style="margin-top:8px">Assessed by ${esc(last.doctor || "your doctor")}. Always discuss results with your doctor.</p>
@@ -233,8 +233,8 @@ export async function renderPatient(root, ctx) {
       <div class="card">
         <h3 class="card-h">${t("files")}</h3>
         ${files.pdfs.length || files.scans.length ? `<div class="files">
-          ${files.pdfs.map((p) => `<div class="file"><b>PDF report</b><div class="small muted">${fmt(p.created_at)}</div>
-            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<span class="muted">unavailable</span>`}</div>`).join("")}
+          ${files.pdfs.map((p) => `<div class="file"><b>${t("pdf_report")}</b><div class="small muted">${fmt(p.created_at)}</div>
+            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${t("open_pdf")}</a>` : `<span class="muted">${t("unavailable")}</span>`}</div>`).join("")}
           ${files.scans.map((s) => `<div class="file">${s.url ? `<img src="${esc(s.url)}" alt="CT scan" />` : ""}
             <div class="small muted" style="margin-top:6px">CT scan · ${fmt(s.created_at)}</div></div>`).join("")}
         </div>` : `<p class="muted small">${t("no_files")}</p>`}
@@ -271,7 +271,7 @@ async function renderCareAndMap(root, ctx, last, st, tx, my) {
   try { team = await S.myCareTeam(); } catch (e) { console.warn("care team", e); }
   if (my !== SEQ) return;
   const careHtml = team.length ? team.map((d) => {
-    const phones = [d.hospital_phone && `Hospital: ${tel(d.hospital_phone)}`, d.clinic_phone && `Clinic: ${tel(d.clinic_phone)}`].filter(Boolean);
+    const phones = [d.hospital_phone && `${t("hospital_phone")}: ${tel(d.hospital_phone)}`, d.clinic_phone && `${t("clinic_phone")}: ${tel(d.clinic_phone)}`].filter(Boolean);
     return `<div class="team-row">
       <div class="avatar big">${esc((d.doctor_name || "D")[0].toUpperCase())}</div>
       <div class="team-info">
@@ -279,27 +279,27 @@ async function renderCareAndMap(root, ctx, last, st, tx, my) {
         <div class="small muted">${esc(d.specialty || "")}${d.city ? " · " + esc(d.city) : ""}</div>
         ${d.hospital_name ? `<div class="small"><b>${esc(d.hospital_name)}</b></div>` : ""}
         ${phones.length ? `<div class="small">${phones.join(" · ")}</div>`
-          : `<div class="small muted">Your doctor has not shared a phone number yet. Use the map to find the hospital and ask at reception.</div>`}
-        ${d.email ? `<div class="small"><a href="mailto:${esc(d.email)}">Email ${esc(d.email)}</a></div>` : ""}
-        <div class="small muted">Last exam with you: ${fmt(d.last_exam)}</div>
+          : `<div class="small muted">${t("no_phone")}</div>`}
+        ${d.email ? `<div class="small"><a href="mailto:${esc(d.email)}">${t("email_doctor")} ${esc(d.email)}</a></div>` : ""}
+        <div class="small muted">${t("last_exam")}: ${fmt(d.last_exam)}</div>
       </div></div>`;
-  }).join("") : `<p class="muted small">No doctor is linked to your account yet. Once a doctor saves an assessment with your email, their details appear here.</p>`;
+  }).join("") : `<p class="muted small">${t("no_doctor_linked")}</p>`;
 
   root.insertAdjacentHTML("beforeend", `
     <div class="dash-grid care-grid">
-      <div class="card"><h3 class="card-h">Your care team</h3>
-        <p class="small muted" style="margin-top:0">Who to contact about your cyst. Doctors choose what they share.</p>${careHtml}</div>
-      <div class="card"><h3 class="card-h">What your next step needs</h3>
-        <p class="small">Your stage (<b>${esc(st)}</b>) usually means <b>${esc(STAGE_NEEDS[st] || "a review with your doctor")}</b>.</p>
-        <p class="small muted">The hospitals on the map are ranked by whether they offer what this needs, then by distance.</p>
+      <div class="card"><h3 class="card-h">${t("care_team")}</h3>
+        <p class="small muted" style="margin-top:0">${t("care_help")}</p>${careHtml}</div>
+      <div class="card"><h3 class="card-h">${t("next_step")}</h3>
+        <p class="small">${tf("next_step_text", { stage: `<b>${esc(st)}</b>`, need: `<b>${esc(stageText(st).need || "a review with your doctor")}</b>` })}</p>
+        <p class="small muted">${t("rank_note")}</p>
         <div class="kpi-s" id="route-why"></div></div>
     </div>
     <div class="card map-card">
-      <div class="map-head"><div><h3 class="card-h">Hospitals near you</h3>
-        <p class="small muted" id="map-note">Finding your location…</p></div>
+      <div class="map-head"><div><h3 class="card-h">${t("hospitals_near")}</h3>
+        <p class="small muted" id="map-note">${t("finding_location")}</p></div>
         <button class="btn" id="loc-btn"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'/></svg> Use my location</button></div>
-      <div class="map-grid"><div id="pt-map" class="map"></div><div class="hlist" id="hlist"><div class="muted small">Loading hospitals…</div></div></div>
-      <p class="small muted map-foot">Capabilities come from a demo directory and must be confirmed with each hospital before you travel. Distances are straight-line. Map data © OpenStreetMap contributors.</p>
+      <div class="map-grid"><div id="pt-map" class="map"></div><div class="hlist" id="hlist"><div class="muted small">${t("loading_hospitals")}</div></div></div>
+      <p class="small muted map-foot">${t("map_foot")}</p>
     </div>`);
 
   const alreadyBy = team.map((d) => d.hospital_name).filter(Boolean);
@@ -341,10 +341,10 @@ async function renderCareAndMap(root, ctx, last, st, tx, my) {
       <div class="hrow ${h.match ? "ok" : ""}" data-id="${h.id}">
         <div class="hrow-top"><b>${esc(h.name)}</b><span class="dist">${h.distance_km} km</span></div>
         <div class="small muted">${esc(h.area || "")} · ${esc(h.type || "")}</div>
-        <div class="small">${h.match ? `<span class="pill-ok">Can deliver your care</span>` : `<span class="pill-part">Missing: ${h.missing.map((m) => esc(CAP_NAME[m] || m)).join(", ")}</span>`}
-          ${h.careTeam ? ` <span class="pill-care">Your doctor's hospital</span>` : ""}</div>
-        <div class="hrow-actions"><button class="btn" data-show="${h.id}">Show on map</button>
-          <a class="btn btn-primary" href="${esc(h.maps)}" target="_blank" rel="noopener">Directions</a></div>
+        <div class="small">${h.match ? `<span class="pill-ok">${t("can_deliver")}</span>` : `<span class="pill-part">${t("missing")}: ${h.missing.map((m) => esc(CAP_NAME[m] || m)).join(", ")}</span>`}
+          ${h.careTeam ? ` <span class="pill-care">${t("your_hospital")}</span>` : ""}</div>
+        <div class="hrow-actions"><button class="btn" data-show="${h.id}">${t("show_on_map")}</button>
+          <a class="btn btn-primary" href="${esc(h.maps)}" target="_blank" rel="noopener">${t("directions")}</a></div>
       </div>`).join("");
     document.querySelectorAll("#hlist [data-show]").forEach((b) => (b.onclick = () => highlight(b.dataset.show)));
   }
@@ -499,14 +499,14 @@ async function renderMyPass(root, my) {
     <div class="card mypass-card" id="mypass">
       <div class="mypass-qr">${qr ? `<img src="${qr}" alt="Your QR code" />` : `<div class="qr-empty"><svg class='li-ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4'/></svg></div>`}</div>
       <div>
-        <span class="eyebrow">Your QR code</span>
-        <h3 class="card-h">${token ? "Show this to your doctor" : "Create your QR code"}</h3>
+        <span class="eyebrow">${t("my_qr")}</span>
+        <h3 class="card-h">${token ? t("show_to_doctor") : t("create_qr")}</h3>
         <p class="small">${token
           ? "Your doctor scans this code to open your summary: your stage, history, treatment options, and the hospitals and doctors near you. The clinician must sign in first, and each look is logged."
           : "Create a code to show your doctor at a visit. It opens your summary when your doctor signs in."}</p>
         <div class="row-btns" style="margin-top:8px">
-          <button class="btn btn-primary" id="mypass-make">${token ? "Replace my code" : "Create my QR code"}</button>
-          ${token ? `<button class="btn" id="mypass-copy">Copy link</button>` : ""}
+          <button class="btn btn-primary" id="mypass-make">${token ? t("replace_qr") : t("make_qr")}</button>
+          ${token ? `<button class="btn" id="mypass-copy">${t("copy_link")}</button>` : ""}
         </div>
         <p class="small muted" id="mypass-msg"></p>
       </div>
