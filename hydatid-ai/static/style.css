@@ -979,3 +979,9 @@ html[dir="rtl"] .dash.patient .hist-row,html[dir="rtl"] .dash.patient .file{text
 .chat-send{background:var(--teal);color:#fff}
 .chat-note{margin:0;padding:0 14px 12px;font-size:11.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#chat-fab,.chat-msg{animation:none}#chat-panel{transition:none}}
+
+/* reports: the 3D body fills the whole left column, which now runs as long as the details beside it */
+#rep-detail{align-items:stretch}
+#rep-detail>.card:first-child{display:flex;flex-direction:column}
+.rep-3d-box{flex:1 1 auto;min-height:760px;height:auto}
+@media(max-width:980px){.rep-3d-box{min-height:520px}}
