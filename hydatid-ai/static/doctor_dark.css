@@ -149,3 +149,13 @@ body:has(.dash.doctor) .nt-bar i{background:#EDEFF2!important}
 body:has(.dash.doctor) .am{background:#10141B!important;border:1px solid rgba(255,255,255,.1)!important;color:#EDEFF2!important}
 body:has(.dash.doctor) .am-title{color:#EDEFF2!important}body:has(.dash.doctor) .am-text{color:#B9C0C9!important}
 body:has(.dash.doctor) .am-btn{background:#EDEFF2!important;color:#05070A!important}
+/* every table on the doctor side: no light rows or headers */
+body:has(.dash.doctor) table,body:has(.dash.doctor) thead,body:has(.dash.doctor) tbody,body:has(.dash.doctor) tr,body:has(.dash.doctor) td{background:transparent!important;color:var(--dr-ink)}
+body:has(.dash.doctor) th,body:has(.dash.doctor) .rec-out th{background:#0C1016!important;color:var(--dr-muted)!important;font:500 11px 'JetBrains Mono',ui-monospace,monospace!important;letter-spacing:.08em;border-bottom:1px solid var(--dr-line)!important}
+body:has(.dash.doctor) td{border-bottom:1px solid var(--dr-line)!important}
+body:has(.dash.doctor) tr:hover>td{background:rgba(255,255,255,.035)!important}
+body:has(.dash.doctor) .badge-new{background:#FF5A4E!important;color:#fff!important}
+body:has(.dash.doctor) .hlist{background:transparent!important}
+body:has(.dash.doctor) .rec-bar select{background:rgba(255,255,255,.04)!important;color:var(--dr-ink)!important}
+/* no bright focus box on the active nav item */
+body:has(.dash.doctor) .nav button:focus,body:has(.dash.doctor) .nav button:focus-visible{outline:none!important;box-shadow:inset 0 -2px 0 var(--dr-ink)!important;border:0!important}

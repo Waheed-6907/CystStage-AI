@@ -49,7 +49,7 @@ export function createOrgan(el, { onSelect, onHover, onNotes, theme = "dark" } =
     .then(([E, R, U, O]) => {
       composer = new E.EffectComposer(renderer); composer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); composer.setSize(W(), H());
       composer.addPass(new R.RenderPass(scene, cam));
-      composer.addPass(new U.UnrealBloomPass(new THREE.Vector2(W(), H()), 0.7, 0.5, 0.42));
+      composer.addPass(new U.UnrealBloomPass(new THREE.Vector2(W(), H()), 0.55, 0.45, 0.62));
       composer.addPass(new O.OutputPass()); bloomOn = true;
     }).catch((e) => console.warn("bloom off", e));
   let fpsN = 0, fpsT0 = performance.now(), fpsChecked = false;
@@ -191,7 +191,9 @@ export function createOrgan(el, { onSelect, onHover, onNotes, theme = "dark" } =
     if (!fpsChecked) { fpsN++; const dt = performance.now() - fpsT0;
       if (dt > 3500) { fpsChecked = true; const fps = fpsN * 1000 / dt; if (fps < 32 && bloomOn) { bloomOn = false; console.info("bloom auto-off, fps", fps.toFixed(0)); } } }
   })();
-  addEventListener("resize", () => { if (!el.isConnected) return; cam.aspect = W() / H(); applyShift(); renderer.setSize(W(), H()); composer && composer.setSize(W(), H()); });
+  const fitSize = () => { if (!el.isConnected || !W() || !H()) return; cam.aspect = W() / H(); applyShift(); renderer.setSize(W(), H()); composer && composer.setSize(W(), H()); };
+  addEventListener("resize", fitSize);
+  try { new ResizeObserver(fitSize).observe(el); } catch {}
   let tourT = null;
   function tour(ids, { dwell = 4500, onStep } = {}) {
     stopTour(); let i = 0;

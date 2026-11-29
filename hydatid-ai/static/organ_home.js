@@ -1,6 +1,6 @@
 // Living Organ hero for the doctor home: real triage patients placed in their liver segments.
 // Falls back silently (returns false) if WebGL is unavailable, leaving the normal dashboard.
-import { createOrgan, PHASE_COL, PHASE_OF } from "/static/organ.js?v=10";
+import { createOrgan, PHASE_COL, PHASE_OF } from "/static/organ.js?v=17";
 import { store } from "/static/store.js";
 
 const CLUE = { wall_visible: "Cyst wall visible", hydatid_sand: "Hydatid sand", septations: "Septations", daughter_cysts: "Daughter cysts",
