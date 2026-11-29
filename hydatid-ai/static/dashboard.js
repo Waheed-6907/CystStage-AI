@@ -4,6 +4,7 @@
 import * as S from "/static/store.js";
 import { mountMap } from "/static/map.js";
 import { t, setLang, LANGS, LANG } from "/static/patient_lang.js";
+import { mountPatientChat, setChatData } from "/static/chat.js";
 
 const ORDER = ["CL", "CE1", "CE2", "CE3a", "CE3b", "CE4", "CE5"];
 const PRI = { 1: ["Urgent", "pri-1"], 2: ["Review", "pri-2"], 3: ["Treat", "pri-3"], 4: ["Follow-up", "pri-4"] };
@@ -30,12 +31,15 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-lang]");
   if (!b || !PATIENT_CTX) return;
   setLang(b.dataset.lang);
+  window.dispatchEvent(new Event("pt-lang-change"));
   PATIENT_CTX.go("home");
 });
 
 /* ============================ DOCTOR ============================ */
 export async function renderDoctor(root, ctx) {
   const { esc, HEX, go, openTwin, profile } = ctx;
+  // the patient assistant belongs to the patient home only
+  document.getElementById("chat-fab")?.remove(); document.getElementById("chat-panel")?.remove();
   loading(root);
   const my = ++SEQ;
   let k, mix, q;
@@ -144,6 +148,7 @@ function wireMotion(root) {
 /* ============================ PATIENT ============================ */
 export async function renderPatient(root, ctx) {
   PATIENT_CTX = ctx;
+  mountPatientChat(root);
   const { esc, META, HEX, SHORT_PHASE, go, profile } = ctx;
   loading(root);
   const my = ++SEQ;
@@ -175,6 +180,7 @@ export async function renderPatient(root, ctx) {
   const C = 2 * Math.PI * 50;
   const prevStage = exams.length > 1 ? exams[exams.length - 2].final_stage : null;
   const tx = (rows[rows.length - 1].result && rows[rows.length - 1].result.treatment) || { options: [], reason: "" };
+  setChatData({ stage: st, info, options: tx.options || [], reports: rows.length });
   const questions = [...t("questions_list")];
   if (["CE1", "CE2", "CE3a", "CE3b"].includes(st)) questions.splice(1, 0, "Is medicine or a procedure the right option for my cyst's size?");
   if (["CE4", "CE5"].includes(st)) questions.splice(1, 0, "Can my cyst be left alone safely?");
@@ -577,6 +583,7 @@ async function renderPatientFeatures(root, ctx, my) {
   try { [doc, reps] = await Promise.all([S.myDoctor(), S.patientReports()]); } catch (e) { console.warn("patient features", e); }
   if (my !== SEQ) return;
   const d = doc[0];
+  setChatData({ doctor: d ? d.full_name || d.public_id : null, reports: reps.length });
   const fromDoctor = reps.filter((r) => r.uploaded_role === "doctor");
   const myUpdates = reps.filter((r) => r.uploaded_role === "patient");
   root.insertAdjacentHTML("beforeend", `
