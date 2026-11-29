@@ -185,12 +185,34 @@ def image_status():
         return {"available": False, "message": f"Image model could not load: {e}"}
 
 
+def scan_gate(raw):
+    """Out-of-distribution guard: CT and ultrasound scans are (almost) greyscale.
+    A colourful photo (people, objects, screenshots) is refused instead of being staged."""
+    import io
+    import numpy as np
+    from PIL import Image
+    im = Image.open(io.BytesIO(raw)).convert("RGB").resize((256, 256))
+    a = np.asarray(im, dtype=float)
+    rg = a[..., 0] - a[..., 1]; yb = 0.5 * (a[..., 0] + a[..., 1]) - a[..., 2]
+    colourful = float(np.sqrt(rg.std() ** 2 + yb.std() ** 2) + 0.3 * np.sqrt(rg.mean() ** 2 + yb.mean() ** 2))
+    hsv = np.asarray(im.convert("HSV"), dtype=float)
+    saturated = float(((hsv[..., 1] > 70) & (hsv[..., 2] > 50)).mean())
+    if saturated > 0.06 or colourful > 15:
+        return ("This doesn't look like a medical scan (it is a colour image: %d%% strongly coloured pixels). "
+                "The image AI only stages CT or ultrasound scans, so it did not give a stage." % round(saturated * 100))
+    return None
+
+
 @app.post("/api/image")
 def api_image(body: ImageIn):
     if not image_model.available():
         return JSONResponse({"error": "Image model not trained yet"}, status_code=503)
     try:
-        return image_model.predict(base64.b64decode(body.image_b64.split(",")[-1]))
+        raw = base64.b64decode(body.image_b64.split(",")[-1])
+        gate = scan_gate(raw)
+        if gate:
+            return JSONResponse({"error": gate, "not_scan": True}, status_code=422)
+        return image_model.predict(raw)
     except Exception as e:
         return JSONResponse({"error": f"Could not read this image: {e}"}, status_code=400)
 
