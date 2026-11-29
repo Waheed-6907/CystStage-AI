@@ -5,15 +5,19 @@ import { OrbitControls } from "/static/vendor/OrbitControls.js";
 import { GLTFLoader } from "/static/vendor/GLTFLoader.js";
 
 // the whole male body (Visible Human, NIH): loaded once per page and shared by every panel
-const BODY_URL = "/static/models/body-organs.glb"; // skin, bones and organs only (pruned from the full male body)
+const BODY_URL = "/static/models/body-organs.min.glb"; // optimised (quantized, ~10 MB); falls back to the full file
+const BODY_URL_FULL = "/static/models/body-organs.glb";
 let BODY_GLTF = null, BODY_LOADING = false; const BODY_WAITING = [];
 function loadBodyShared(cb) {
   if (BODY_GLTF) return cb(BODY_GLTF);
   BODY_WAITING.push(cb);
   if (BODY_LOADING) return;
   BODY_LOADING = true;
-  new GLTFLoader().load(BODY_URL, (gltf) => { BODY_GLTF = gltf; BODY_WAITING.splice(0).forEach((f) => f(gltf)); },
-    undefined, (e) => console.warn("whole body model did not load", e));
+  const done = (gltf) => { BODY_GLTF = gltf; BODY_WAITING.splice(0).forEach((f) => f(gltf)); document.dispatchEvent(new Event("body-model-ready")); };
+  new GLTFLoader().load(BODY_URL, done, undefined, (e) => {
+    console.warn("optimised body model did not load, trying the full one", e);
+    new GLTFLoader().load(BODY_URL_FULL, done, undefined, (e2) => console.warn("whole body model did not load", e2));
+  });
 }
 // the parts we draw: skin see-through, organs in their real colours, bones pale
 const BODY_KEEP = /skin|integumentary|liver|hepat|gallbladder|biliary|lung|kidney|heart|spleen|vertebr|spine|rib|skelet|sternum|pelvis/i;
@@ -271,6 +275,7 @@ function buildCyst(stage, r, seed) {
   return g;
 }
 
+export const bodyModelReady = () => !!BODY_GLTF;
 export function createAnatomyViewer(el, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

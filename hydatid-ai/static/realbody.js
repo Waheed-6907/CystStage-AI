@@ -2,7 +2,7 @@
 // Wraps the anatomical viewer (NIH liver and lung models, real lighting and shadows), remembers the last
 // settings so a partial update such as { size } keeps the current stage and organ, and adds a zoom
 // sequence: whole body, then organ, then cyst, with Body / Organ / Cyst buttons and an automatic tour.
-import { createAnatomyViewer } from "/static/anatomy3d.js";
+import { createAnatomyViewer, bodyModelReady } from "/static/anatomy3d.js?v=21";
 
 export function createRealBody(el, opts = {}) {
   const view = createAnatomyViewer(el, { distance: opts.distance || 4.4, onPick: opts.onPick, body: true });
@@ -10,6 +10,15 @@ export function createRealBody(el, opts = {}) {
     segment: opts.segment || null, lobe: opts.lobe || null, depth: opts.depth || "central" };
   const push = () => view.set({ ...cur });
   push();
+
+  // a loading note instead of a black box while the body model downloads
+  if (!bodyModelReady()) {
+    const load = document.createElement("div"); load.className = "body-loading"; load.textContent = "Loading 3D body…";
+    el.appendChild(load);
+    const off = () => { load.classList.add("done"); setTimeout(() => load.remove(), 500); };
+    document.addEventListener("body-model-ready", off, { once: true });
+    if (bodyModelReady()) off();
+  }
 
   // zoom controls, drawn over the 3D view
   const ctl = document.createElement("div");

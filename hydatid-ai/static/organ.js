@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "/static/vendor/OrbitControls.js";
 import { STLLoader } from "/static/vendor/STLLoader.js";
-import { SEG_SEEDS } from "/static/anatomy3d.js";
+import { SEG_SEEDS } from "/static/anatomy3d.js?v=21";
 import * as CYST from "/static/cyst3d.js?v=3";
 
 export const PHASE_COL = { active: "#FF5A4E", transitional: "#FFB020", inactive: "#4C8DFF", undetermined: "#B8C2CC" };
@@ -29,15 +29,17 @@ function fresnelMat(rim, deep, base = 0.04, power = 2.6, strength = 0.9) {
   });
 }
 
-export function createOrgan(el, { onSelect, onHover, onNotes, theme = "dark" } = {}) {
+export function createOrgan(el, { onSelect, onHover, onNotes, theme = "dark", body = false } = {}) {
   const LIGHT = theme === "light";
   const W = () => el.clientWidth, H = () => el.clientHeight;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W(), H()); renderer.localClippingEnabled = true; el.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(LIGHT ? 0xf4efe8 : 0x05070a, LIGHT ? 0.05 : 0.08);
-  const cam = new THREE.PerspectiveCamera(36, W() / H(), 0.01, 100); cam.position.set(0.35, 0.45, 4.3);
+  const HOME = body ? new THREE.Vector3(0.7, 0.5, 15.5) : new THREE.Vector3(0.35, 0.45, 4.3);
+  const HOME_T = body ? new THREE.Vector3(0.35, 0.0, 0) : new THREE.Vector3(0, 0, 0);
+  const cam = new THREE.PerspectiveCamera(36, W() / H(), 0.01, 100); cam.position.copy(HOME);
   const ctl = new OrbitControls(cam, renderer.domElement);
-  ctl.enableDamping = true; ctl.dampingFactor = 0.06; ctl.autoRotate = true; ctl.autoRotateSpeed = 0.55; ctl.minDistance = 0.5; ctl.maxDistance = 8; ctl.enablePan = false;
+  ctl.enableDamping = true; ctl.dampingFactor = 0.06; ctl.autoRotate = true; ctl.autoRotateSpeed = body ? 0.35 : 0.55; ctl.minDistance = 0.5; ctl.maxDistance = body ? 22 : 8; ctl.target.copy(HOME_T); ctl.enablePan = false;
   scene.background = new THREE.Color(LIGHT ? 0xf4efe8 : 0x05070a);
   scene.add(new THREE.AmbientLight(0xffffff, 0.25));
   const key = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9); scene.add(key);
@@ -55,6 +57,25 @@ export function createOrgan(el, { onSelect, onHover, onNotes, theme = "dark" } =
   let fpsN = 0, fpsT0 = performance.now(), fpsChecked = false;
 
   const root = new THREE.Group(); scene.add(root);
+  // holographic body: lathe torso + neck + head + spine, no model download. The liver sits in the right upper abdomen.
+  if (body) {
+    const prof = [[0.0, -3.3], [1.2, -3.25], [1.32, -2.7], [1.18, -1.7], [1.04, -0.95], [1.12, -0.1], [1.3, 0.9], [1.5, 1.8], [1.48, 2.35], [1.05, 2.68], [0.42, 2.85], [0.33, 3.05], [0.34, 3.3], [0.0, 3.32]]
+      .map(([r, y]) => new THREE.Vector2(r, y));
+    const torsoGeo = new THREE.LatheGeometry(prof, 64);
+    const bodyMat = fresnelMat("#9FD8FF", "#06121E", 0.015, 2.0, 0.55);
+    const bodyG = new THREE.Group();
+    const torso = new THREE.Mesh(torsoGeo, bodyMat); torso.scale.set(1, 1, 0.62); bodyG.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.56, 48, 32), bodyMat); head.position.y = 3.85; head.scale.set(0.92, 1.12, 1); bodyG.add(head);
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 6.2, 12), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.12, depthWrite: false }));
+    spine.position.set(0, -0.1, -0.5); bodyG.add(spine);
+    for (let i = 0; i < 7; i++) { // faint ribs
+      const y = 1.9 - i * 0.34, r = 1.28 - Math.abs(i - 2.5) * 0.05;
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 6, 64, Math.PI * 1.55), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.16, depthWrite: false }));
+      rib.rotation.set(Math.PI / 2, 0, Math.PI * 0.22); rib.scale.set(1, 0.62, 1); rib.position.set(0, y, -0.05); bodyG.add(rib);
+    }
+    bodyG.position.set(0.35, -0.55, 0); // liver (origin) ends up in the right upper abdomen
+    root.add(bodyG);
+  }
   const shell = LIGHT ? fresnelMat("#D9705C", "#F6DDD3", 0.12, 1.8, 0.75) : fresnelMat("#FFB4A2", "#2A0B08", 0.05, 2.4, 0.95);
   const inner = new THREE.MeshBasicMaterial({ color: LIGHT ? 0xf0b4a4 : 0x5a1a14, transparent: true, opacity: LIGHT ? 0.28 : 0.16, depthWrite: false, side: THREE.BackSide });
   // dust: drifting particles in a shell around the organ
@@ -150,7 +171,7 @@ export function createOrgan(el, { onSelect, onHover, onNotes, theme = "dark" } =
     showInner(p); spot.position.copy(w).add(new THREE.Vector3(0.3, 0.4, 0.5));
     shell.uniforms.fade.value = 1; onSelect && onSelect(p.pt);
   }
-  function reset() { clearInner(); focus = null; flyTo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.35, 0.45, 4.3), 1200); setTimeout(() => (ctl.autoRotate = true), 1200); onSelect && onSelect(null); }
+  function reset() { clearInner(); focus = null; flyTo(HOME_T.clone(), HOME.clone(), 1300); setTimeout(() => (ctl.autoRotate = true), 1200); onSelect && onSelect(null); }
 
   let shift = 0;
   function applyShift() { cam.setViewOffset(W() + shift * 2, H(), shift * 2, 0, W(), H()); cam.updateProjectionMatrix(); }

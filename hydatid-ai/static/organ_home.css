@@ -104,3 +104,17 @@
 .no-labels .sv-lines,.no-labels .sv-notes{display:none}
 #ex-3d{background:#05070A!important}
 #ex-3d .c3d-stage,#ex-3d .c3d-hint{z-index:4}
+
+/* body view: floating tag on the cyst + look-inside button */
+.body-tag{position:absolute;z-index:4;pointer-events:none;transform:translate(18px,-50%);font:500 12px Inter,system-ui,sans-serif;color:#EDEFF2;background:rgba(8,10,14,.8);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 11px;white-space:nowrap;opacity:0;transition:opacity .4s}
+.body-tag::before{content:"";position:absolute;left:-14px;top:50%;width:12px;height:1px;background:rgba(237,239,242,.6)}
+.body-tag.on{opacity:1}
+.sv-btn{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;border:0;background:#EDEFF2;color:#05070A;border-radius:999px;padding:10px 18px;font:500 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.sv-btn:hover{background:#fff}
+.body-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;font:500 13px Inter,system-ui,sans-serif;color:#B9C0C9;background:rgba(8,10,14,.75);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 16px;transition:opacity .5s;pointer-events:none}
+.body-loading::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;border:2px solid #B9C0C9;border-right-color:transparent;vertical-align:-1px;animation:bl 0.8s linear infinite}
+.body-loading.done{opacity:0}
+@keyframes bl{to{transform:rotate(360deg)}}
+/* the realistic body viewer on the patient card is visible straight away */
+.pt-organ .po-stage.c3d{opacity:1!important;border-radius:0;background:#05070A}
+.pt-organ .po-stage .zoom-ctl{left:20px;right:auto;bottom:18px;z-index:4}
