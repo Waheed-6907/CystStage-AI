@@ -573,7 +573,7 @@ function render({ case: c, evidence, engine, result: r }) {
 
   // passport
   const p = r.passport;
-  $("#passport").innerHTML = [["Assessment ID", `<code>${p.assessment_id}</code>`], ["Timestamp", p.timestamp.replace("T", " ")], ["Input hash", `<code>${p.input_hash}</code>`],
+  if ($("#passport")) $("#passport").innerHTML = [["Assessment ID", `<code>${p.assessment_id}</code>`], ["Timestamp", p.timestamp.replace("T", " ")], ["Input hash", `<code>${p.input_hash}</code>`],
     ["Engine", p.engine], ["Rule set", p.ruleset], ["ML model", p.model], ["Guidelines", p.guidelines.join(", ")], ["Status", p.status]]
     .map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("");
 
