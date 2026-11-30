@@ -514,6 +514,8 @@ Thank you to the mentors, faculty, organisers, and everyone who supported Team D
 
 </div>
 
-## 📄 License
+## 📄 License & usage rights
 
-No license is currently specified in this repository. Unless a license is added, the default copyright rules apply; reuse is not automatically granted.
+This project currently uses an **All Rights Reserved** notice. Viewing the repository does not grant permission to copy, modify, redistribute, commercialise, or create derivative works from the project. Third-party components remain under their own licenses.
+
+See [`LICENSE.md`](./LICENSE.md) for the full notice and permission terms. If you want to reuse any part of CystStage AI, obtain written permission from the applicable rights holder(s) first.
