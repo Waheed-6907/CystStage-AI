@@ -1,172 +1,519 @@
-# CystStage AI
+<!--
+  CystStage AI · README
+  Repository: https://github.com/Waheed-6907/CystStage-AI
+-->
 
-**The AI that knows what it doesn't know.**
+<div align="center">
 
-An evidence-based, AI-assisted hydatid cyst staging and clinical decision-support prototype by **Team Decepticons** for **DATANYX'26 · MED-02**.
+  <img src="https://capsule-render.vercel.app/api?type=rect&height=190&color=0:071B2C,45:0F766E,100:14B8A6&text=CystStage%20AI&fontSize=58&fontColor=FFFFFF&fontAlignY=42&desc=The%20AI%20that%20knows%20what%20it%20doesn%E2%80%99t%20know.&descSize=17&descAlignY=68&animation=fadeIn" width="100%" alt="CystStage AI banner"/>
 
-<p align="center">
-  <a href="https://cyststage-ai.onrender.com/"><strong>🚀 Live Demo — CystStage AI</strong></a>
-</p>
+  <br/>
 
-## Overview
+  <p>
+    <strong>Evidence-aware hydatid cyst staging & clinical decision-support prototype</strong>
+    <br/>
+    Built by <strong>Team Decepticons</strong> · DATANYX'26 · MED-02
+  </p>
 
-CystStage AI helps structure the assessment of cystic echinococcosis (hydatid disease) using the WHO-IWGE ultrasound classification. It combines clinical rule-based reasoning with machine-learning predictions, presents supporting findings, and highlights uncertainty for clinician review.
+  <p>
+    <a href="https://cyststage-ai.onrender.com/"><img src="https://img.shields.io/badge/🚀_Live_Demo-CystStage_AI-0F766E?style=for-the-badge" alt="Live Demo"/></a>
+    <a href="https://github.com/Waheed-6907/CystStage-AI"><img src="https://img.shields.io/badge/GitHub-Repository-111827?style=for-the-badge&logo=github" alt="GitHub"/></a>
+  </p>
 
-> **Important:** This is an experimental decision-support prototype, not a diagnostic device. It does not replace a qualified clinician, radiologist, or applicable clinical guidelines. All outputs require independent clinical review.
+  <p>
+    <img src="https://img.shields.io/badge/Event-DATANYX'26-0F766E?style=flat-square"/>
+    <img src="https://img.shields.io/badge/Track-MED--02-0F766E?style=flat-square"/>
+    <img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"/>
+    <img src="https://img.shields.io/badge/ML-XGBoost%20%7C%20Scikit--learn-2563EB?style=flat-square"/>
+    <img src="https://img.shields.io/badge/Database-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white"/>
+  </p>
 
-## Live Application
+  <p><em>From evidence extraction to an explainable assessment — with uncertainty made visible.</em></p>
 
-**Website:** https://cyststage-ai.onrender.com/
+</div>
 
-The application includes separate clinician and patient entry points, assessment tools, stage exploration, Digital Twin and What-if views, a knowledge graph, records, PDF reporting, and QR-based sharing. Feature availability depends on deployment configuration, trained model assets, and the Supabase schema and access policies.
+---
 
-## Key Features
+## ✨ The idea
 
-- **Ultrasound report assessment:** paste a report and extract relevant findings and supporting evidence.
-- **Findings checklist:** mark observations as present, absent, or unknown.
-- **WHO-IWGE stages:** CL, CE1, CE2, CE3a, CE3b, CE4, and CE5.
-- **Two-judge assessment:** compare a clinical rule engine with an ML model.
-- **Uncertainty awareness:** flag missing findings, low model confidence, or disagreement for expert review.
-- **Explainable outputs:** show relevant clues and reasons behind an assessment.
-- **Image assessment workflow:** upload ultrasound images when the trained image model is available.
-- **Interactive 3D stage exploration:** explore cyst morphology and stage-specific features.
-- **Digital Twin and What-if tools:** explore longitudinal case information and how changed findings affect the rule pathway.
-- **Knowledge Graph:** visualize relationships between clinical signs, stages, phases, and management concepts.
-- **Clinician and patient portals:** separate workflows for healthcare professionals and patients.
-- **Reports and QR sharing:** generate PDF reports and time-limited share links.
+Hydatid cysts (cystic echinococcosis) can appear in different morphological stages. CystStage AI is designed to help organise the evidence used in **WHO-IWGE ultrasound staging** and present an auditable, AI-assisted assessment workflow.
 
-## WHO-IWGE Stage Overview
+Instead of relying on a single prediction, the prototype combines:
 
-| Classification | General description | Activity group |
-|---|---|---|
-| CL | Cystic lesion; not yet confirmed as cystic echinococcosis | Undetermined |
-| CE1 | Unilocular cyst | Active |
-| CE2 | Multivesicular cyst with daughter cysts | Active |
-| CE3a | Cyst with detached membranes | Transitional |
-| CE3b | Daughter cysts in a partly solid matrix | Transitional |
-| CE4 | Degenerating, heterogeneous cyst | Inactive |
-| CE5 | Cyst with a calcified wall | Inactive |
+- **Clinical rule reasoning** based on structured findings.
+- **Machine-learning probabilities** from a structured-clue model.
+- **Image-model output**, when a trained image model is available.
+- **An uncertainty layer** that calls attention to missing information, low confidence, and disagreement.
 
-These descriptions are educational summaries. Clinical classification requires appropriate imaging interpretation and clinical context.
+The goal is not to replace clinical judgement. The goal is to make the evidence, limitations, and next review points easier to inspect.
 
-## Technology Stack
+> **Clinical safety notice**
+>
+> CystStage AI is an experimental prototype for demonstration and research. It is **not a medical device, does not provide a diagnosis, and must not be used to make treatment decisions**. Outputs require independent review by qualified healthcare professionals. Model confidence is not clinical certainty, and the available data/model assets have not established clinical validity.
 
-- **Backend:** Python, FastAPI, Uvicorn
-- **Frontend:** HTML, CSS, JavaScript
-- **3D visualization:** Three.js
-- **Database and authentication:** Supabase
-- **Structured ML:** XGBoost, scikit-learn, SHAP, Pandas, NumPy, Joblib
-- **Image-model pipeline:** PyTorch / Torchvision components (when installed and model assets are available)
-- **PDF reports:** fpdf2
+---
 
-## Project Structure
+## 🧭 Explore the project
 
-The original CystStage AI application is in the **hydatid-ai/** directory.
+<div align="center">
 
-| File / directory | Purpose |
+| | |
+|:---:|:---:|
+| **🌐 Live application** | [cyststage-ai.onrender.com](https://cyststage-ai.onrender.com/) |
+| **📦 Source code** | [Waheed-6907/CystStage-AI](https://github.com/Waheed-6907/CystStage-AI) |
+| **📚 API documentation** | `/docs` on a running FastAPI instance |
+| **🩺 Clinician entry** | `/doctor` |
+| **🧑‍🤝‍🧑 Patient entry** | `/patient` |
+
+</div>
+
+The deployed experience and individual features depend on the Render environment, model assets, Supabase configuration, and database policies.
+
+---
+
+## 🧩 Product capabilities
+
+<table>
+  <tr>
+    <td width="50%">
+      <h3>📝 Evidence-led assessment</h3>
+      <p>Accepts report text or a structured findings checklist, extracts clues, and keeps the reasoning linked to the available evidence.</p>
+    </td>
+    <td width="50%">
+      <h3>⚖️ Two-judge reasoning</h3>
+      <p>Compares the WHO-IWGE rule pathway with structured ML output and surfaces disagreement instead of silently hiding it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🛑 Uncertainty / self-doubt layer</h3>
+      <p>Highlights missing key clues, low model confidence, sparse inputs, image-quality concerns, and conflicting predictions.</p>
+    </td>
+    <td>
+      <h3>🖼️ Scan workflow</h3>
+      <p>Includes an image inference route and a scan-quality gate. Image inference is available only when the required trained model assets are present.</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🧊 Interactive 3D stages</h3>
+      <p>Explore stage morphology through Three.js-powered views and supporting educational information.</p>
+    </td>
+    <td>
+      <h3>🧬 Digital Twin & What-if</h3>
+      <p>Explore longitudinal case information and inspect how changed findings affect the rule pathway.</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🕸️ Knowledge graph</h3>
+      <p>Visualises connections between clues, stages, phases, and related clinical concepts.</p>
+    </td>
+    <td>
+      <h3>📄 Reports & QR sharing</h3>
+      <p>Generates PDF assessment reports and provides token-based share links with an expiry window.</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>👩‍⚕️ Clinician portal</h3>
+      <p>Dedicated clinician entry point for assessments, review, and patient workflows.</p>
+    </td>
+    <td>
+      <h3>🙋 Patient portal</h3>
+      <p>Separate patient-facing entry point for permitted records and report access, subject to configured Supabase policies.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🔬 How CystStage AI works
+
+The user-facing workflow is designed as five stages:
+
+```mermaid
+flowchart LR
+    A["1 · INPUT<br/>Report / checklist / scan"] --> B["2 · EXTRACT<br/>Findings + evidence"]
+    B --> C["3 · TWO JUDGES<br/>Rules + ML"]
+    C --> D["4 · SELF-DOUBT<br/>Confidence + missing clues"]
+    D --> E["5 · CLINICIAN REVIEW<br/>Confirm / override"]
+    E --> F["Report · Record · Digital Twin"]
+    style A fill:#0F766E,color:#fff,stroke:#0F766E
+    style B fill:#115E59,color:#fff,stroke:#115E59
+    style C fill:#1D4ED8,color:#fff,stroke:#1D4ED8
+    style D fill:#B45309,color:#fff,stroke:#B45309
+    style E fill:#334155,color:#fff,stroke:#334155
+    style F fill:#0F766E,color:#fff,stroke:#0F766E
+```
+
+### The two-judge + self-doubt architecture
+
+```mermaid
+flowchart TB
+    IN["Assessment input"] --> EXT["Report extractor / checklist normaliser"]
+    EXT --> CASE["Structured case clues"]
+    CASE --> RULE["WHO-IWGE rule judge<br/>rules.py"]
+    CASE --> ML["Structured ML judge<br/>model.py"]
+    IMG["Optional scan input"] --> GATE["Scan quality / input gate"]
+    GATE --> IM["Image model<br/>image_model.py"]
+    RULE --> ENG["Assessment orchestrator<br/>engine.py"]
+    ML --> ENG
+    IM -. "when available" .-> ENG
+    ENG --> CHECK{"Agreement, confidence,<br/>key clues and quality"}
+    CHECK -->|Evidence consistent| CONF["Consistent evidence"]
+    CHECK -->|Missing / low confidence / disagreement| REVIEW["Caution or review required"]
+    CONF --> HUMAN["Clinician reviews and decides"]
+    REVIEW --> HUMAN
+    HUMAN --> OUT["Assessment result, evidence,<br/>decision record and report"]
+    style CHECK fill:#B45309,color:#fff,stroke:#B45309
+    style HUMAN fill:#0F766E,color:#fff,stroke:#0F766E
+```
+
+The backend's uncertainty layer can flag, among other things: disagreement between the rule and ML stages, ML confidence below its configured threshold, missing key clues, very limited information, and image-model disagreement or quality issues. The final decision remains with the clinician.
+
+---
+
+## 🧠 WHO-IWGE stage reference
+
+The prototype organises the following stage labels:
+
+| Stage | Educational description | Activity group |
+|:---:|---|---|
+| **CL** | Cystic lesion; not confirmed as cystic echinococcosis | Undetermined |
+| **CE1** | Unilocular cyst | Active |
+| **CE2** | Multivesicular cyst with daughter cysts | Active |
+| **CE3a** | Cyst with detached membranes | Transitional |
+| **CE3b** | Daughter cysts within a partly solid matrix | Transitional |
+| **CE4** | Degenerating, heterogeneous cyst | Inactive |
+| **CE5** | Cyst with a calcified wall | Inactive |
+
+These are concise educational descriptions, not a substitute for the relevant imaging criteria, specialist interpretation, or clinical guidelines.
+
+---
+
+## 🏗️ System architecture
+
+CystStage AI uses a Python API to serve the browser application and coordinate the assessment modules. The browser frontend is served from the FastAPI application's static directory.
+
+```mermaid
+flowchart TB
+    subgraph CLIENT["Browser experience"]
+      UI["HTML · CSS · JavaScript"]
+      PORTAL["Clinician / Patient portals"]
+      THREE["Three.js 3D views"]
+      SBJS["Supabase browser client"]
+    end
+
+    subgraph API["FastAPI application · server.py"]
+      ROUTES["API routes<br/>assess · image · report · graph · share"]
+      EXTRACT["extractor.py"]
+      ENGINE["engine.py"]
+      RULES["rules.py"]
+      MODEL["model.py"]
+      IMAGE["image_model.py"]
+      REPORT["report.py"]
+      KNOW["knowledge.py / hospitals.py"]
+    end
+
+    subgraph DATA["Persistence and assets"]
+      DB[("Supabase<br/>Auth · Postgres · Storage / policies")]
+      FILES["Local data & model assets"]
+    end
+
+    UI --> ROUTES
+    PORTAL --> SBJS
+    SBJS <--> DB
+    ROUTES --> EXTRACT --> ENGINE
+    ENGINE --> RULES
+    ENGINE --> MODEL
+    ROUTES --> IMAGE
+    ROUTES --> REPORT
+    ROUTES --> KNOW
+    ENGINE --> FILES
+    ROUTES <--> DB
+    THREE --> UI
+```
+
+**Important:** Supabase-backed workflows require the matching project schema, SQL functions/views, Storage configuration, authentication settings, and Row Level Security policies. Merely setting environment variables does not provision those resources.
+
+### Assessment sequence (backend)
+
+```mermaid
+sequenceDiagram
+    actor Clinician
+    participant UI as Browser UI
+    participant API as FastAPI
+    participant EX as Extractor
+    participant EN as Assessment engine
+    participant R as Rule judge
+    participant M as ML model
+    participant DB as Supabase
+
+    Clinician->>UI: Submit report or checklist
+    UI->>API: POST /api/assess
+    API->>EX: Extract / normalise findings
+    EX-->>API: Case clues + evidence
+    API->>EN: assess(case)
+    EN->>R: Apply staging rules
+    R-->>EN: Rule stage + alternatives
+    EN->>M: Predict structured probabilities
+    M-->>EN: ML probabilities
+    EN-->>API: Stage, checks, uncertainty, evidence
+    API-->>UI: Assessment response
+    Clinician->>UI: Review and confirm / override
+    UI->>DB: Persist permitted record / decision
+```
+
+---
+
+## 🧰 Technology stack
+
+<div align="center">
+
+| Layer | Technologies |
 |---|---|
-| server.py | FastAPI application and API routes |
-| static/ | Main website UI, styles, and browser-side JavaScript |
-| model.py | Structured-clue ML model training and inference |
-| image_model.py | Ultrasound image-model pipeline |
-| engine.py | Assessment orchestration and uncertainty checks |
-| rules.py | Rule-based WHO-IWGE stage reasoning |
-| extractor.py | Extracts findings and evidence from report text |
-| clues.py | Shared finding definitions and stage labels |
-| knowledge.py | Stage information and knowledge-graph data |
-| treatment.py | Preliminary stage/size-based management options for clinician review |
-| report.py | PDF report generation |
-| data/cases.csv | Structured dataset used by the documented training command |
+| API / backend | Python · FastAPI · Uvicorn |
+| Browser frontend | HTML · CSS · JavaScript |
+| Structured machine learning | XGBoost · Scikit-learn |
+| Explainability / data | SHAP · Pandas · NumPy · Joblib |
+| Image pipeline | PyTorch · Torchvision components (when installed / available) |
+| 3D visualisation | Three.js |
+| Database / authentication | Supabase |
+| PDF reports | fpdf2 |
+| QR generation | qrcode |
+| Hosting | Render |
 
-## Run Locally
+</div>
 
-Python 3.11 is recommended.
+---
+
+## 📁 Repository layout
+
+The original application is maintained in **`hydatid-ai/`**. The repository root also contains project-level deployment and supporting files.
+
+```text
+CystStage-AI/
+├── hydatid-ai/
+│   ├── server.py             # FastAPI app, pages and API routes
+│   ├── engine.py              # Assessment orchestration + uncertainty checks
+│   ├── rules.py               # WHO-IWGE rule-based reasoning
+│   ├── clues.py               # Shared stage / clue definitions
+│   ├── extractor.py            # Report text → structured findings
+│   ├── model.py                # Structured ML model
+│   ├── image_model.py          # Image-model inference pipeline
+│   ├── treatment.py            # Preliminary options for clinician review
+│   ├── hospitals.py             # Referral directory / routing
+│   ├── knowledge.py             # Stage reference + graph data
+│   ├── report.py                # PDF generation
+│   ├── test_cases.py             # Sample reports / test cases
+│   ├── requirements.txt
+│   ├── data/
+│   │   └── cases.csv             # Structured training data
+│   ├── static/
+│   │   ├── index.html            # Main application entry
+│   │   ├── portal.html           # Portal entry page
+│   │   ├── style.css             # Main UI styles
+│   │   ├── *.js                  # Browser-side modules
+│   │   ├── vendor/               # Browser libraries
+│   │   └── sim_scans/            # Simulated scan examples
+│   └── supabase/
+│       ├── schema.sql
+│       ├── schema_v2.sql
+│       ├── run_v2_all.sql
+│       └── ...                   # Feature-specific SQL setup
+├── render.yaml                   # Render blueprint (Python service)
+└── README.md
+```
+
+---
+
+## ⚙️ Run locally
+
+### 1. Prerequisites
+
+- Python **3.11** (the Render blueprint specifies 3.11.9).
+- Git.
+- A terminal / shell.
+
+### 2. Clone and enter the application directory
 
 ```bash
-cd hydatid-ai
+git clone https://github.com/Waheed-6907/CystStage-AI.git
+cd CystStage-AI/hydatid-ai
+```
+
+### 3. Create and activate a virtual environment
+
+**Windows PowerShell**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-# macOS / Linux
+**macOS / Linux**
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
+```
 
-# Windows PowerShell
-# .venv\\Scripts\\Activate.ps1
+### 4. Install dependencies
 
+```bash
 pip install -r requirements.txt
+```
+
+### 5. Train / prepare the structured model
+
+```bash
 python model.py data/cases.csv
+```
+
+### 6. Run the test cases
+
+```bash
 python test_cases.py
+```
+
+### 7. Start the application
+
+```bash
 uvicorn server:app --reload
 ```
 
-Open http://127.0.0.1:8000 in your browser.
+Open **http://127.0.0.1:8000** in your browser. FastAPI's interactive API documentation is at **http://127.0.0.1:8000/docs**.
 
-The model training command uses the dataset at hydatid-ai/data/cases.csv. Review its provenance and limitations before interpreting model metrics as evidence of clinical performance.
+> The image route reports that the model is unavailable until a compatible trained image model and its required dependencies/assets are present. Do not assume image inference is enabled just because the endpoint exists.
 
-## Deploy on Render
+---
 
-The repository includes a Render blueprint at **render.yaml**, configured for the Python application in **hydatid-ai/**.
+## ☁️ Deployment on Render
 
-| Setting | Value |
+The root-level `render.yaml` defines the Python web service and points Render to `hydatid-ai/`.
+
+| Render setting | Configured value |
 |---|---|
-| Runtime | Python 3 |
-| Root Directory | hydatid-ai |
-| Build Command | pip install -r requirements.txt && python model.py data/cases.csv |
-| Start Command | uvicorn server:app --host 0.0.0.0 --port $PORT |
+| Runtime | Python |
+| Root directory | `hydatid-ai` |
+| Build command | `pip install -r requirements.txt && python model.py data/cases.csv` |
+| Start command | `uvicorn server:app --host 0.0.0.0 --port $PORT` |
+| Health check | `/api/config` |
 
-Set the required environment variables in the Render dashboard before deployment.
+The deployed application is available at:
 
-## Supabase Configuration
+**https://cyststage-ai.onrender.com/**
+
+After deployment, confirm the service logs, environment variables, model availability endpoint, and Supabase configuration. Hosted free instances may sleep or restart; local file-based state should not be treated as durable hosted storage.
+
+---
+
+## 🔐 Supabase setup & security
 
 The FastAPI backend reads these environment variables:
 
-| Variable | Description |
+| Variable | Purpose |
 |---|---|
-| SUPABASE_URL | Supabase project URL |
-| SUPABASE_ANON_KEY | Supabase publishable/anon key |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_ANON_KEY` | Publishable / anon key used by the application |
 
-The frontend obtains these values from the backend's /api/config endpoint. Use the publishable/anon key with correctly configured Row Level Security (RLS). **Never expose a Supabase service-role or secret key in browser code or a public repository.**
+### Setup outline
 
-Supabase configuration alone does not create the required database tables, views, RPC functions, Storage buckets, or RLS policies. Apply the matching SQL files in the project's Supabase directory, where provided, before expecting all portal, patient-record, scan-upload, and reporting features to work.
+1. Create or select the Supabase project.
+2. Review the SQL scripts in `hydatid-ai/supabase/`.
+3. Apply the schema and the feature-specific scripts required by the pages you plan to enable.
+4. Configure Auth providers and redirect URLs for your deployment.
+5. Create/configure the Storage buckets used by the application.
+6. Review and test Row Level Security (RLS) policies for every exposed table and Storage bucket.
+7. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Render environment.
+8. Test clinician and patient access separately with non-production test accounts.
 
-## API Overview
+The backend exposes `GET /api/config` so the browser can receive the public project URL and publishable/anon key. A publishable key is not a substitute for authorization: **RLS and correct access policies are essential.**
 
-The FastAPI backend includes endpoints for:
+**Never commit a service-role key, secret key, patient credentials, or real patient data.** Do not place privileged Supabase credentials in browser-side JavaScript.
 
-- GET /api/config — browser-side Supabase configuration
-- GET /api/meta — stages, clues, sample reports, and model metadata
-- POST /api/assess — report or checklist assessment
-- POST /api/image — image inference when the image model is available
-- GET /api/image/status — image-model availability and metrics
-- POST /api/report — PDF report generation
-- POST /api/decision — clinician decision logging
-- GET /api/graph — knowledge graph data
-- POST /api/hospitals — stage-based referral directory data
-- POST /api/share and GET /api/share/{token} — report sharing workflow
+---
 
-Interactive API documentation is available at /docs when the FastAPI service is running.
+## 🔌 API surface
 
-## Limitations and Responsible Use
+The FastAPI server defines the following application routes (see `hydatid-ai/server.py` for request models and implementation details).
 
-- This project is a prototype and has not been established as clinically validated.
-- Synthetic or placeholder training data must not be represented as real-world clinical validation.
-- Model confidence is not equivalent to clinical certainty.
-- Management options and referral information require verification against current clinical guidance and local services.
-- Patient data must be protected through authentication, RLS policies, access controls, and secure Storage permissions.
-- Do not upload identifiable patient information to an unapproved environment.
+| Method | Endpoint | Purpose |
+|:---:|---|---|
+| GET | `/` | Main application |
+| GET | `/doctor` | Clinician portal page |
+| GET | `/patient` | Patient portal page |
+| GET | `/profile` | Profile page |
+| GET | `/api/config` | Browser-side Supabase configuration |
+| GET | `/api/meta` | Stage, clue, sample and model metadata |
+| POST | `/api/assess` | Text / checklist / image-mode assessment orchestration |
+| GET | `/api/image/status` | Image-model availability |
+| POST | `/api/image` | Image prediction when model is available |
+| GET | `/api/demo_scans` | Demo scan inventory |
+| POST | `/api/report` | PDF report generation |
+| POST | `/api/decision` | Clinician decision logging |
+| GET | `/api/graph` | Knowledge graph data |
+| POST | `/api/hospitals` | Referral directory data |
+| POST | `/api/share` | Create a token-based share link |
+| GET | `/api/share/{token}` | Retrieve an unexpired shared report |
+| POST | `/api/qr` | Generate a QR code |
 
-## Team
+For a complete, live schema, run the API and open **`/docs`**.
 
-**Team Decepticons**  
-**Event:** DATANYX'26  
-**Problem Track:** MED-02
+---
 
-## Contributing
+## 🧪 Testing & verification
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Make and test your changes.
-4. Open a pull request describing your changes.
+Before presenting a build:
 
-## License
+- [ ] Install dependencies in a clean Python 3.11 environment.
+- [ ] Run the structured model preparation command.
+- [ ] Run the test-case script.
+- [ ] Start the FastAPI app and inspect `/docs`.
+- [ ] Check `/api/meta` and `/api/image/status`.
+- [ ] Test report text and checklist flows with non-identifying sample data.
+- [ ] Test Supabase login and RLS using separate clinician / patient accounts.
+- [ ] Verify report generation and QR share expiry behaviour.
+- [ ] Confirm that missing evidence and model disagreement are clearly surfaced.
+- [ ] Never use real patient data in a public demo without documented approval and safeguards.
 
-No license has been specified yet. Unless a license is added, the default copyright rules apply and reuse is not automatically granted.
+---
+
+## ⚠️ Limitations & responsible use
+
+- This is a hackathon / research prototype, not a clinically validated system.
+- Performance on synthetic, simulated, or limited datasets does not establish real-world clinical performance.
+- Model confidence is not a probability that a patient has a disease and is not clinical certainty.
+- Image-model functionality depends on compatible model weights and runtime dependencies.
+- Management suggestions and referral information are preliminary and require verification by qualified professionals against current guidance and local services.
+- Patient information must be handled only in an approved, secured environment with appropriate consent, access control, and retention practices.
+
+---
+
+## 👥 Team Decepticons
+
+Built for **DATANYX'26 · MED-02** at Muffakham Jah College of Engineering and Technology.
+
+| Team member | Contribution |
+|---|---|
+| **Gulam Waheed Mujtaba** | Team Lead · Backend, database connectivity & deployment |
+| **Shaik Mohammed Ateeq** | Backend development & core builder |
+| **Shaik Zaheer Ahmed** | Machine-learning training & UI/UX design |
+| **Mohammed Abdul Farznan** | Ideation & product scope |
+
+---
+
+## 🙌 Acknowledgements
+
+Thank you to the mentors, faculty, organisers, and everyone who supported Team Decepticons during DATANYX'26.
+
+<div align="center">
+
+  **Built with curiosity, collaboration, and a healthy respect for uncertainty.**
+
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F766E,100:071B2C&height=100&section=footer" width="100%" alt="Footer"/>
+
+</div>
+
+## 📄 License
+
+No license is currently specified in this repository. Unless a license is added, the default copyright rules apply; reuse is not automatically granted.
